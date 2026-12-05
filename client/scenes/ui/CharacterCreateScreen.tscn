@@ -1,0 +1,131 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/character_create_screen.gd" id="1_cc"]
+[ext_resource type="Script" path="res://scripts/entities/character_visual.gd" id="2_vis"]
+
+[node name="CharacterCreateScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_cc")
+
+[node name="Bg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.13, 0.19, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(720, 440)
+layout_mode = 2
+
+[node name="HBox" type="HBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="PreviewBox" type="VBoxContainer" parent="Center/Panel/HBox"]
+custom_minimum_size = Vector2(240, 380)
+layout_mode = 2
+
+[node name="PreviewTitle" type="Label" parent="Center/Panel/HBox/PreviewBox"]
+layout_mode = 2
+text = "Xem trước Tán Tu 2D"
+horizontal_alignment = 1
+
+[node name="PreviewHolder" type="Control" parent="Center/Panel/HBox/PreviewBox"]
+custom_minimum_size = Vector2(220, 300)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="CharacterVisual" type="Node2D" parent="Center/Panel/HBox/PreviewBox/PreviewHolder"]
+position = Vector2(110, 175)
+script = ExtResource("2_vis")
+
+[node name="Form" type="VBoxContainer" parent="Center/Panel/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Center/Panel/HBox/Form"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Tạo Nhân Vật Tu Tiên"
+
+[node name="NameEdit" type="LineEdit" parent="Center/Panel/HBox/Form"]
+layout_mode = 2
+placeholder_text = "Nhập tên đạo hữu (2–20 ký tự)"
+
+[node name="GenderRow" type="HBoxContainer" parent="Center/Panel/HBox/Form"]
+layout_mode = 2
+
+[node name="Lbl" type="Label" parent="Center/Panel/HBox/Form/GenderRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+text = "Giới tính:"
+
+[node name="GenderOpt" type="OptionButton" parent="Center/Panel/HBox/Form/GenderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HairRow" type="HBoxContainer" parent="Center/Panel/HBox/Form"]
+layout_mode = 2
+
+[node name="Lbl" type="Label" parent="Center/Panel/HBox/Form/HairRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+text = "Màu tóc:"
+
+[node name="HairOpt" type="OptionButton" parent="Center/Panel/HBox/Form/HairRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="OutfitRow" type="HBoxContainer" parent="Center/Panel/HBox/Form"]
+layout_mode = 2
+
+[node name="Lbl" type="Label" parent="Center/Panel/HBox/Form/OutfitRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+text = "Trang phục:"
+
+[node name="OutfitOpt" type="OptionButton" parent="Center/Panel/HBox/Form/OutfitRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="FaceRow" type="HBoxContainer" parent="Center/Panel/HBox/Form"]
+layout_mode = 2
+
+[node name="Lbl" type="Label" parent="Center/Panel/HBox/Form/FaceRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+text = "Khuôn mặt:"
+
+[node name="FaceOpt" type="OptionButton" parent="Center/Panel/HBox/Form/FaceRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="StatsLabel" type="Label" parent="Center/Panel/HBox/Form"]
+layout_mode = 2
+text = ""
+
+[node name="CreateBtn" type="Button" parent="Center/Panel/HBox/Form"]
+layout_mode = 2
+text = "Bước Vào Thiên Cung"
+
+[node name="ErrorLabel" type="Label" parent="Center/Panel/HBox/Form"]
+layout_mode = 2
+autowrap_mode = 2
+text = ""

@@ -1,0 +1,108 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/login_screen.gd" id="1_login"]
+
+[node name="LoginScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_login")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.07, 0.11, 0.17, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(480, 430)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "TÂY DU TU TIÊN ONLINE"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+text = "Đăng nhập tài khoản để đồng bộ nhân vật xuyên thiết bị"
+horizontal_alignment = 1
+
+[node name="ServerRow" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="Lbl" type="Label" parent="Center/Panel/VBox/ServerRow"]
+layout_mode = 2
+text = "Máy chủ:"
+
+[node name="ServerSelect" type="OptionButton" parent="Center/Panel/VBox/ServerRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CustomServerRow" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="HostEdit" type="LineEdit" parent="Center/Panel/VBox/CustomServerRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Host (127.0.0.1)"
+
+[node name="PortEdit" type="LineEdit" parent="Center/Panel/VBox/CustomServerRow"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+placeholder_text = "7350"
+
+[node name="KeyEdit" type="LineEdit" parent="Center/Panel/VBox/CustomServerRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Server Key"
+secret = true
+
+[node name="ModeTabs" type="TabBar" parent="Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="EmailEdit" type="LineEdit" parent="Center/Panel/VBox"]
+layout_mode = 2
+placeholder_text = "Email (vd: tanthu1@taydu.local)"
+
+[node name="PasswordEdit" type="LineEdit" parent="Center/Panel/VBox"]
+layout_mode = 2
+placeholder_text = "Mật khẩu (>= 8 ký tự gồm chữ và số)"
+secret = true
+
+[node name="ButtonsRow" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SubmitBtn" type="Button" parent="Center/Panel/VBox/ButtonsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Đăng nhập"
+
+[node name="DemoBtn" type="Button" parent="Center/Panel/VBox/ButtonsRow"]
+layout_mode = 2
+text = "Chơi thử cục bộ"
+
+[node name="StatusLabel" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+autowrap_mode = 2
+text = ""
