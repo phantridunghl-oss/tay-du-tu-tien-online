@@ -1,0 +1,15 @@
+-- Ghi chú về lưu trữ PostgreSQL trong Tây Du Tu Tiên Online (Nakama)
+-- 1. Tài khoản & Mật khẩu:
+--    Nakama tự động tạo bảng `users` (cột `email`, `password`).
+--    Mật khẩu do người chơi nhập được Nakama băm bằng thuật toán bcrypt (cost >= 10)
+--    trước khi ghi xuống PostgreSQL; tuyệt đối không lưu dạng văn bản thường.
+--
+-- 2. Dữ liệu nhân vật xuyên thiết bị:
+--    Nakama lưu JSONB trong bảng `storage`:
+--      - collection = 'characters', key = 'profile', permission_read = 1, permission_write = 0
+--      - collection = 'characters', key = 'warehouse', permission_read = 1, permission_write = 0
+--      - collection = 'parties',    user_id = system_user_id ('00000000-0000-0000-0000-000000000000')
+--    Chỉ máy chủ (server runtime) mới có quyền ghi (`permission_write = 0`) để chống gian lận.
+--
+-- File init này đảm bảo kết nối PostgreSQL khởi tạo thành công trước khi `nakama migrate up` chạy.
+SELECT 1;

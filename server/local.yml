@@ -1,0 +1,29 @@
+# Cấu hình Nakama runtime (không lưu khóa bí mật trong file này; các khóa được truyền qua biến môi trường)
+name: tay-du-tu-tien
+
+logger:
+  level: "INFO"
+  format: "json"
+
+runtime:
+  path: "/nakama/data/modules"
+  js_entrypoint: "index.js"
+  min_count: 1
+  max_count: 16
+  call_stack_size: 128
+
+session:
+  token_expiry_sec: 7200
+  refresh_token_expiry_sec: 604800
+  single_session: false
+
+socket:
+  max_message_size_bytes: 16384
+  read_buffer_size_bytes: 4096
+  write_buffer_size_bytes: 4096
+
+match:
+  input_queue_size: 256
+  call_queue_size: 256
+  join_attempt_queue_size: 128
+  deferred_queue_size: 128

@@ -1,0 +1,12 @@
+{
+  "name": "tay-du-tu-tien-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nakama JS runtime modules, domain logic, and tests for Tay Du Tu Tien Online",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "build:check": "node scripts/build.js --check",
+    "test": "node --test tests/*.test.js",
+    "seed:accounts": "node scripts/seed_test_accounts.js"
+  }
+}
