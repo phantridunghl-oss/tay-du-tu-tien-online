@@ -134,6 +134,38 @@ func _draw() -> void:
 		var label := "Lv.%d %s" % [level_num, display_name]
 		draw_string(font, Vector2(-bar_w * 0.9, bar_y - 4), label, HORIZONTAL_ALIGNMENT_CENTER, 80, 11, Color(0.96, 0.96, 0.92))
 
+const KIM_CO_PATHS := [
+	"res://assets/weapons/kim_co_lv1.png",
+	"res://assets/weapons/kim_co_lv2.png",
+	"res://assets/weapons/kim_co_lv3.png",
+	"res://assets/weapons/kim_co_lv4.png",
+	"res://assets/weapons/kim_co_lv5.png"
+]
+const NLC_PATHS := [
+	"res://assets/weapons/no_lien_chau_lv1.png",
+	"res://assets/weapons/no_lien_chau_lv2.png",
+	"res://assets/weapons/no_lien_chau_lv3.png",
+	"res://assets/weapons/no_lien_chau_lv4.png",
+	"res://assets/weapons/no_lien_chau_lv5.png"
+]
+
+var _weapon_tex_cache: Dictionary = {}
+
+func _get_weapon_tex(w_id: String, lv: int) -> Texture2D:
+	var idx := clampi(lv, 1, 5) - 1
+	var path := ""
+	if w_id == "nhu_y_kim_co_bong":
+		path = KIM_CO_PATHS[idx]
+	elif w_id == "no_lien_chau":
+		path = NLC_PATHS[idx]
+	if path == "":
+		return null
+	if _weapon_tex_cache.has(path):
+		return _weapon_tex_cache[path]
+	var tex: Texture2D = load(path) if ResourceLoader.exists(path) else null
+	_weapon_tex_cache[path] = tex
+	return tex
+
 func _draw_weapon_in_hand(s: float) -> void:
 	var hand := Vector2(14, 4) * s
 	var base_angle := facing_dir.angle() if facing_dir.length_squared() > 0.01 else 0.0
@@ -162,16 +194,20 @@ func _draw_weapon_in_hand(s: float) -> void:
 			draw_polygon(PackedVector2Array([Vector2(7, -4.5), Vector2(33, -4.5), Vector2(40, 0), Vector2(33, 4.5), Vector2(7, 4.5)]), PackedColorArray([Color(0.66, 0.44, 1.0)]))
 			draw_line(Vector2(9, 0), Vector2(36, 0), Color(1, 1, 1, 0.85), 1.8)
 		"nhu_y_kim_co_bong":
-			var staff_len := 48.0 if stance == "dai_tuong" else 34.0
-			var half_w := 4.5 if stance == "dai_tuong" else 3.0
-			draw_rect(Rect2(-staff_len * 0.35, -half_w, staff_len, half_w * 2.0), Color(0.76, 0.16, 0.14))
-			draw_rect(Rect2(-staff_len * 0.35, -half_w - 1, 7, half_w * 2.0 + 2), Color(0.96, 0.8, 0.24))
-			draw_rect(Rect2(staff_len * 0.65 - 7, -half_w - 1, 7, half_w * 2.0 + 2), Color(0.96, 0.8, 0.24))
+			var kcb_tex := _get_weapon_tex("nhu_y_kim_co_bong", weapon_level)
+			var staff_len := 52.0 if stance == "dai_tuong" else 36.0
+			var staff_h := 11.0 if stance == "dai_tuong" else 8.0
+			if kcb_tex != null:
+				draw_texture_rect(kcb_tex, Rect2(-staff_len * 0.35, -staff_h * 0.5, staff_len, staff_h), false)
+			else:
+				draw_rect(Rect2(-staff_len * 0.35, -staff_h * 0.4, staff_len, staff_h * 0.8), Color(0.76, 0.16, 0.14))
 		"no_lien_chau":
-			draw_rect(Rect2(-2, -2.5, 22, 5), Color(0.54, 0.34, 0.18))
-			draw_arc(Vector2(10, 0), 14, -PI * 0.45, PI * 0.45, 12, Color(0.22, 0.86, 0.68), 3.0)
-			draw_line(Vector2(14, -13), Vector2(14, 13), Color(0.86, 0.94, 0.98), 1.5)
-			draw_circle(Vector2(20, 0), 2.5, Color(0.42, 0.96, 0.78))
+			var nlc_tex := _get_weapon_tex("no_lien_chau", weapon_level)
+			if nlc_tex != null:
+				draw_texture_rect(nlc_tex, Rect2(-8, -16, 36, 32), false)
+			else:
+				draw_rect(Rect2(-2, -2.5, 22, 5), Color(0.54, 0.34, 0.18))
+				draw_arc(Vector2(10, 0), 14, -PI * 0.45, PI * 0.45, 12, Color(0.22, 0.86, 0.68), 3.0)
 
 func _ellipse_pts(center: Vector2, rx: float, ry: float) -> PackedVector2Array:
 	var pts := PackedVector2Array()

@@ -175,23 +175,42 @@ func _rebuild_skill_slots() -> void:
 	var btns := [skill_btn_1, skill_btn_2, skill_btn_3, skill_btn_4]
 	for i in range(4):
 		if i < _skill_actions.size():
+			var act_i: Dictionary = _skill_actions[i]
 			btns[i].disabled = false
-			btns[i].text = str(_skill_actions[i]["label"])
+			btns[i].text = str(act_i["label"])
+			var icon_path := ""
+			if act_i["kind"] == "gongfa":
+				icon_path = str(GameConfig.GONGFA_META.get(str(act_i["id"]), {}).get("icon", ""))
+			elif GameConfig.WEAPON_SKILL_META.has(w_id):
+				for wm in GameConfig.WEAPON_SKILL_META[w_id]:
+					if str(wm["id"]) == str(act_i["id"]):
+						icon_path = str(wm.get("icon", ""))
+			btns[i].icon = load(icon_path) if (icon_path != "" and ResourceLoader.exists(icon_path)) else null
+			btns[i].expand_icon = true
 		else:
 			btns[i].disabled = true
 			btns[i].text = "[%d] Trống" % (i + 1)
+			btns[i].icon = null
 
 	if w_id == "nhu_y_kim_co_bong":
 		var st := str(GameState.profile.get("stance", "tieu_tuong"))
 		stance_btn.disabled = false
-		stance_btn.text = "[Q] Pháp Tướng: " + ("Đại Tướng" if st == "dai_tuong" else "Tiểu Tướng")
+		stance_btn.text = "[Q] " + ("Đại Tướng" if st == "dai_tuong" else "Tiểu Tướng")
+		var st_icon := "res://assets/icons/stance_dai_tuong.png" if st == "dai_tuong" else "res://assets/icons/stance_tieu_tuong.png"
+		stance_btn.icon = load(st_icon) if ResourceLoader.exists(st_icon) else null
+		stance_btn.expand_icon = true
 	elif w_id == "no_lien_chau":
 		stance_btn.disabled = true
 		stance_btn.text = "Linh Tiễn: 8/8"
+		stance_btn.icon = load("res://assets/icons/wpn_no_lien_chau.png") if ResourceLoader.exists("res://assets/icons/wpn_no_lien_chau.png") else null
+		stance_btn.expand_icon = true
 	else:
 		stance_btn.disabled = true
 		var w_meta: Dictionary = GameConfig.WEAPON_META.get(w_id, {"name": w_id})
 		stance_btn.text = str(w_meta.get("name", "Vũ khí"))
+		var w_ic := str(w_meta.get("icon", ""))
+		stance_btn.icon = load(w_ic) if (w_ic != "" and ResourceLoader.exists(w_ic)) else null
+		stance_btn.expand_icon = true
 
 func _trigger_skill_slot(idx: int) -> void:
 	if bound_player == null or idx >= _skill_actions.size():

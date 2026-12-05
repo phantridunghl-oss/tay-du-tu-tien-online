@@ -122,7 +122,8 @@ Lệnh sẽ đọc `TEST_ACCOUNT_1_EMAIL` / `TEST_ACCOUNT_1_PASSWORD` và `TEST_
 ---
 
 ## 6. Nguồn tài nguyên (Asset Credits)
-Toàn bộ icon 2D PNG (`client/assets/icons/*.png`), biểu tượng `client/icon.svg`, đồ họa nhân vật/quái/bản đồ dựng bằng hình khối vector trong GDScript và 7 bản nhạc nền ngũ cung WAV (`client/assets/audio/*.wav`) đều được tạo mới 100% bởi script mã nguồn mở [client/tools/generate_assets.py](client/tools/generate_assets.py) thuộc dự án này (giấy phép **MIT / CC0**). Không sao chép hình ảnh, âm thanh hoặc nhân vật có bản quyền từ bất kỳ game nào khác.
+- **Bản đồ Top-Down (10 bản đồ), Sprite Quái & Boss (9 mô hình), Bộ Icon Nguyên liệu/Pháp Tướng/Kỹ năng và Ngoại hình Vũ khí Thần Khí 5 cấp**: Trích xuất trực tiếp, cắt tách nền trong suốt bằng script [extract_user_assets.py](client/tools/extract_user_assets.py) từ bộ tài liệu thiết kế gốc do tác giả dự án cung cấp (`UI Icon 1–5.docx`, `Nhu_Y_Kim_Co_Bong.docx`, `No_Lien_Chau.docx`, `Quai va Boss nang cap kim co.docx`).
+- **Biểu tượng cơ bản, nhân vật 2D hình khối & 7 bản nhạc nền ngũ cung WAV (`client/assets/audio/*.wav`)**: Sinh tự động 100% bằng script mã nguồn mở [generate_assets.py](client/tools/generate_assets.py) (giấy phép **MIT / CC0**), không sử dụng tài nguyên bản quyền của bên thứ ba.
 
 ---
 

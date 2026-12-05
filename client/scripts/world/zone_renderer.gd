@@ -1,6 +1,6 @@
 extends Node2D
-## Vẽ bản đồ top-down hình khối 2D riêng biệt cho Thiên Cung (Sảnh chờ) và 6 khu vực Tây Du.
-## Bao gồm: biển mây/nền đất, đường mòn, cây/đá/san hô, vùng dung nham, NPC Thiên Cung & Cổng Dịch Chuyển.
+## Vẽ bản đồ top-down bằng tài nguyên thật từ bộ thiết kế (kèm fallback hình khối 2D).
+## Đặt các điểm tương tác Thiên Cung khớp với bệ đe rèn trung tâm, vòng trận pháp và cầu ngọc.
 
 var zone_id: String = "thien_cung"
 var zone_width: float = 1600.0
@@ -10,6 +10,28 @@ var portals: Array = []
 var hazards: Array = []
 var temp_pools: Array = []
 var _pulse: float = 0.0
+var _map_textures: Dictionary = {}
+
+const MAP_PATHS := {
+	"thien_cung": "res://assets/maps/map_thien_cung.png",
+	"hoa_qua_son": "res://assets/maps/map_hoa_qua_son.png",
+	"hoa_diem_son": "res://assets/maps/map_hoa_diem_son.png",
+	"hac_phong_son": "res://assets/maps/map_hac_phong_son.png",
+	"luu_sa_ha": "res://assets/maps/map_luu_sa_ha.png",
+	"long_cung": "res://assets/maps/map_long_cung.png",
+	"kim_si_linh": "res://assets/maps/map_kim_si_linh.png",
+	"boss_arena": "res://assets/maps/map_boss_arena.png"
+}
+
+func _get_map_texture(z_id: String) -> Texture2D:
+	if _map_textures.has(z_id):
+		return _map_textures[z_id]
+	var path := str(MAP_PATHS.get(z_id, ""))
+	var tex: Texture2D = null
+	if path != "" and ResourceLoader.exists(path):
+		tex = load(path)
+	_map_textures[z_id] = tex
+	return tex
 
 func configure_zone(z_id: String, zone_def: Dictionary) -> void:
 	zone_id = z_id
@@ -19,16 +41,17 @@ func configure_zone(z_id: String, zone_def: Dictionary) -> void:
 	portals = zone_def.get("portals", [])
 	hazards = zone_def.get("hazards", [])
 	if npcs.is_empty() and z_id == "thien_cung":
+		# Căn khớp các vị trí trên bản đồ Thiên Cung thật: đe vàng trung tâm & các vòng trận pháp
 		npcs = [
-			{"id": "npc_huong_dan", "name": "Thái Bạch Kim Tinh (Hướng Dẫn)", "role": "quest", "x": 560, "y": 480},
-			{"id": "npc_lo_ren", "name": "Lò Rèn Tiên Giới", "role": "forge", "x": 1040, "y": 470},
-			{"id": "npc_kho_do", "name": "Kho Đồ Thiên Cung", "role": "warehouse", "x": 460, "y": 680},
-			{"id": "npc_bang_xep_hang", "name": "Phong Thần Bảng (BXH)", "role": "leaderboard", "x": 1120, "y": 680},
-			{"id": "npc_to_doi", "name": "Đài Tập Kết Tổ Đội", "role": "party", "x": 800, "y": 800}
+			{"id": "npc_huong_dan", "name": "Thái Bạch Kim Tinh (Hướng Dẫn)", "role": "quest", "x": 450, "y": 290},
+			{"id": "npc_lo_ren", "name": "Lò Rèn Tiên Giới", "role": "forge", "x": 800, "y": 540},
+			{"id": "npc_kho_do", "name": "Kho Đồ Thiên Cung", "role": "warehouse", "x": 360, "y": 820},
+			{"id": "npc_bang_xep_hang", "name": "Phong Thần Bảng (BXH)", "role": "leaderboard", "x": 1120, "y": 290},
+			{"id": "npc_to_doi", "name": "Đài Tập Kết Tổ Đội", "role": "party", "x": 800, "y": 860}
 		]
 	if portals.is_empty():
 		if z_id == "thien_cung":
-			portals = [{"id": "portal_main", "name": "Cổng Dịch Chuyển Tây Du", "targetZone": "", "x": 800, "y": 260}]
+			portals = [{"id": "portal_main", "name": "Cổng Dịch Chuyển Tây Du", "targetZone": "", "x": 800, "y": 135}]
 		else:
 			portals = [{"id": "portal_back_heaven", "name": "Về Thiên Cung", "targetZone": "thien_cung", "x": 150, "y": 600}]
 	if hazards.is_empty() and z_id == "hoa_diem_son":
@@ -43,69 +66,24 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var bg_col := Color(0.11, 0.19, 0.24)
-	var floor_col := Color(0.16, 0.28, 0.34)
+	var bg_col := Color(0.08, 0.14, 0.20)
 	var accent_col := Color(0.88, 0.72, 0.28)
-	match zone_id:
-		"thien_cung":
-			bg_col = Color(0.10, 0.18, 0.26)
-			floor_col = Color(0.24, 0.34, 0.42)
-			accent_col = Color(0.95, 0.80, 0.34)
-		"hoa_qua_son":
-			bg_col = Color(0.08, 0.22, 0.14)
-			floor_col = Color(0.14, 0.36, 0.22)
-			accent_col = Color(0.76, 0.62, 0.30)
-		"hoa_diem_son":
-			bg_col = Color(0.18, 0.08, 0.07)
-			floor_col = Color(0.26, 0.14, 0.12)
-			accent_col = Color(0.96, 0.38, 0.12)
-		"hac_phong_son":
-			bg_col = Color(0.12, 0.13, 0.16)
-			floor_col = Color(0.20, 0.21, 0.25)
-			accent_col = Color(0.72, 0.56, 0.28)
-		"luu_sa_ha":
-			bg_col = Color(0.26, 0.22, 0.14)
-			floor_col = Color(0.56, 0.48, 0.28)
-			accent_col = Color(0.20, 0.68, 0.64)
-		"long_cung":
-			bg_col = Color(0.06, 0.18, 0.28)
-			floor_col = Color(0.10, 0.28, 0.40)
-			accent_col = Color(0.92, 0.76, 0.24)
-		"boss_arena":
-			bg_col = Color(0.16, 0.10, 0.18)
-			floor_col = Color(0.24, 0.16, 0.26)
-			accent_col = Color(0.95, 0.34, 0.28)
+	draw_rect(Rect2(-400, -400, zone_width + 800, zone_height + 800), bg_col)
 
-	# Nền tổng thể + khung bản đồ
-	draw_rect(Rect2(-300, -300, zone_width + 600, zone_height + 600), bg_col)
-	draw_rect(Rect2(24, 24, zone_width - 48, zone_height - 48), floor_col)
-	draw_rect(Rect2(24, 24, zone_width - 48, zone_height - 48), accent_col, false, 4.0)
-
-	# Chi tiết môi trường theo từng bản đồ
-	if zone_id == "thien_cung":
-		# Biển mây ngọc & sân đá trung tâm (không rương báu)
-		for i in range(10):
-			var cx := 160.0 + float(i) * 145.0
-			draw_circle(Vector2(cx, 120.0 + sin(float(i)) * 30.0), 68.0, Color(0.78, 0.92, 0.94, 0.16))
-			draw_circle(Vector2(cx, zone_height - 110.0), 74.0, Color(0.78, 0.92, 0.94, 0.16))
-		draw_circle(Vector2(800, 560), 260.0, Color(0.32, 0.43, 0.50, 0.55))
-		draw_arc(Vector2(800, 560), 260.0, 0.0, TAU, 48, accent_col, 3.0)
-	elif zone_id == "hoa_qua_son":
-		# Đường đất vàng & cây ăn quả tán tròn
-		draw_rect(Rect2(80, 540, zone_width - 160, 120), Color(0.72, 0.58, 0.30, 0.45))
-		for t in [Vector2(420, 260), Vector2(640, 880), Vector2(1280, 280), Vector2(1420, 860)]:
-			draw_circle(t, 44.0, Color(0.10, 0.52, 0.24))
-			draw_circle(t + Vector2(-10, -8), 10.0, Color(0.95, 0.45, 0.22))
-	elif zone_id == "luu_sa_ha":
-		draw_rect(Rect2(620, 40, 220, zone_height - 80), Color(0.18, 0.64, 0.66, 0.65))
-		draw_rect(Rect2(580, 540, 300, 110), Color(0.54, 0.36, 0.20))
+	var tex := _get_map_texture(zone_id)
+	if tex != null:
+		draw_texture_rect(tex, Rect2(0, 0, zone_width, zone_height), false)
+		draw_rect(Rect2(0, 0, zone_width, zone_height), accent_col, false, 4.0)
+	else:
+		draw_rect(Rect2(24, 24, zone_width - 48, zone_height - 48), Color(0.16, 0.28, 0.34))
+		draw_rect(Rect2(24, 24, zone_width - 48, zone_height - 48), accent_col, false, 4.0)
 
 	# Vùng dung nham / vũng lửa nguy hiểm
 	for hz in hazards:
 		var pos := Vector2(float(hz.get("x", 0)), float(hz.get("y", 0)))
 		var r := float(hz.get("radius", 90))
-		draw_circle(pos, r, Color(0.92, 0.24, 0.08, 0.65))
-		draw_circle(pos, r * (0.65 + 0.06 * sin(_pulse)), Color(1.0, 0.72, 0.16, 0.75))
+		draw_circle(pos, r, Color(0.92, 0.24, 0.08, 0.45))
+		draw_circle(pos, r * (0.65 + 0.06 * sin(_pulse)), Color(1.0, 0.72, 0.16, 0.55))
 
 	for tp in temp_pools:
 		var tpos := Vector2(float(tp.get("x", 0)), float(tp.get("y", 0)))
@@ -120,19 +98,20 @@ func _draw() -> void:
 		draw_circle(ppos, pr, Color(0.24, 0.76, 0.96, 0.28))
 		draw_arc(ppos, pr, 0.0, TAU, 32, Color(0.45, 0.92, 1.0), 3.5)
 		draw_arc(ppos, pr * 0.6, _pulse, _pulse + PI * 1.4, 16, accent_col, 2.5)
-		draw_string(font, ppos + Vector2(-70, -48), "[E] " + str(pt.get("name", "Cổng")), HORIZONTAL_ALIGNMENT_CENTER, 140, 12, Color(0.76, 0.96, 1.0))
+		draw_string(font, ppos + Vector2(-80, -48), "[E] " + str(pt.get("name", "Cổng")), HORIZONTAL_ALIGNMENT_CENTER, 160, 12, Color(0.92, 0.98, 1.0))
 
-	# Các điểm tương tác Thiên Cung (NPC Hướng Dẫn, Lò Rèn, Kho Đồ, BXH, Tổ Đội)
+	# Điểm đánh dấu NPC Thiên Cung (vòng trận pháp phát sáng + nhãn)
 	for npc in npcs:
 		var npos := Vector2(float(npc.get("x", 0)), float(npc.get("y", 0)))
 		var role := str(npc.get("role", "quest"))
-		var col := Color(0.32, 0.78, 0.92)
+		var col := Color(0.32, 0.85, 0.96)
 		match role:
-			"forge": col = Color(0.96, 0.54, 0.20)
-			"warehouse": col = Color(0.42, 0.82, 0.54)
-			"leaderboard": col = Color(0.95, 0.80, 0.25)
-			"party": col = Color(0.76, 0.52, 0.96)
-		draw_circle(npos + Vector2(0, 18), 20.0, Color(0, 0, 0, 0.28))
-		draw_rect(Rect2(npos.x - 16, npos.y - 16, 32, 32), col)
-		draw_rect(Rect2(npos.x - 16, npos.y - 16, 32, 32), Color(1, 1, 1, 0.8), false, 2.0)
-		draw_string(font, npos + Vector2(-80, -24), "[E] " + str(npc.get("name", "NPC")), HORIZONTAL_ALIGNMENT_CENTER, 160, 12, Color(1.0, 0.96, 0.82))
+			"forge": col = Color(0.98, 0.68, 0.22)
+			"warehouse": col = Color(0.42, 0.88, 0.56)
+			"leaderboard": col = Color(0.98, 0.84, 0.26)
+			"party": col = Color(0.78, 0.56, 0.98)
+		var ring_r := 24.0 + 3.0 * sin(_pulse)
+		draw_circle(npos, ring_r, Color(col.r, col.g, col.b, 0.22))
+		draw_arc(npos, ring_r, 0.0, TAU, 24, col, 2.5)
+		draw_rect(Rect2(-90, -44, 180, 18) if false else Rect2(npos.x - 86, npos.y - 42, 172, 18), Color(0.06, 0.09, 0.14, 0.72))
+		draw_string(font, npos + Vector2(-84, -29), "[E] " + str(npc.get("name", "NPC")), HORIZONTAL_ALIGNMENT_CENTER, 168, 12, Color(1.0, 0.96, 0.82))
