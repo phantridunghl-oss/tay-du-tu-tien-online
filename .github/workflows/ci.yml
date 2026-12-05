@@ -1,0 +1,71 @@
+name: CI - Tây Du Tu Tiên Online
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  server-ci:
+    name: Server Build, Tests & Docker Compose
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify Nakama JS runtime bundle is up to date
+        run: node server/scripts/build.js --check
+
+      - name: Run unit and vertical-slice integration tests
+        run: node --test server/tests/*.test.js
+
+      - name: Validate Docker Compose configuration against .env.example
+        run: docker compose -f server/docker-compose.yml --env-file .env.example config --quiet
+
+  client-ci:
+    name: Godot 4 Project Validation & Headless Load
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate Godot scenes, scripts, and resource references
+        run: python3 scripts/validate_godot_project.py
+
+      - name: Verify Godot 4.3 headless import & script parse
+        run: |
+          GODOT_VERSION="4.3-stable"
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip
+          chmod +x "Godot_v${GODOT_VERSION}_linux.x86_64"
+          "./Godot_v${GODOT_VERSION}_linux.x86_64" --headless --path client --import --quit
+          "./Godot_v${GODOT_VERSION}_linux.x86_64" --headless --path client --quit
+
+  security-and-docs:
+    name: Secret Scan & Documentation Integrity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check secrets and .env.example coverage
+        run: python3 scripts/check_secrets.py
+
+      - name: Verify required documentation files exist
+        run: test -s README.md && test -s docs/game-design.md && test -s .env.example
