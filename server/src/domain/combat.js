@@ -103,7 +103,7 @@ function validateDodge(runtime, nowMs) {
     return { ok: false, error: "Đang bị choáng, không thể né tránh." };
   }
   var cd = 2200;
-  if (nowMs - runtime.lastDodgeAt < cd) {
+  if (runtime.lastDodgeAt > 0 && nowMs - runtime.lastDodgeAt < cd) {
     return { ok: false, error: "Né tránh đang hồi chiêu." };
   }
   runtime.lastDodgeAt = nowMs;
@@ -118,7 +118,7 @@ function switchStance(profile, runtime, nowMs) {
   }
   var wLv = (profile.weapons && profile.weapons.nhu_y_kim_co_bong) ? (profile.weapons.nhu_y_kim_co_bong.level || 1) : 1;
   var cd = wLv >= 2 ? 2500 : 3000;
-  if (nowMs - runtime.lastStanceSwitchAt < cd) {
+  if (runtime.lastStanceSwitchAt > 0 && nowMs - runtime.lastStanceSwitchAt < cd) {
     return { ok: false, error: "Thu Phóng Tự Như đang hồi chiêu." };
   }
   runtime.lastStanceSwitchAt = nowMs;
@@ -134,7 +134,7 @@ function switchStance(profile, runtime, nowMs) {
   var shieldAdded = 0;
   if (stats.armorCount >= 4 && stats.minArmorLevel >= 4) {
     var last4Shield = runtime.cooldowns._armor4Shield || 0;
-    if (nowMs - last4Shield >= 10000) {
+    if (last4Shield === 0 || nowMs - last4Shield >= 10000) {
       shieldAdded = Math.round(stats.maxHp * 0.10);
       runtime.shieldHp = Math.max(runtime.shieldHp, shieldAdded);
       runtime.shieldUntil = nowMs + 3000;
@@ -167,7 +167,7 @@ function validateAndExecuteBasicAttack(profile, runtime, nowMs) {
   if (nowMs < runtime.baoTheUntil) {
     cd = Math.round(cd * 0.72); // Bạo Thể tăng tốc đánh
   }
-  if (nowMs - runtime.lastBasicAttackAt < cd) {
+  if (runtime.lastBasicAttackAt > 0 && nowMs - runtime.lastBasicAttackAt < cd) {
     return { ok: false, error: "Đánh thường chưa hồi." };
   }
 
@@ -283,7 +283,7 @@ function validateAndCastGongfa(profile, runtime, gongfaId, nowMs) {
   var cd = Math.round(baseCd * (1 - Math.min(0.45, cdr)));
 
   var lastCast = runtime.cooldowns[gongfaId] || 0;
-  if (nowMs - lastCast < cd) {
+  if (lastCast > 0 && nowMs - lastCast < cd) {
     return {
       ok: false,
       error: def.name + " đang hồi chiêu (" + Math.ceil((cd - (nowMs - lastCast)) / 100) / 10 + "s)."
@@ -363,7 +363,7 @@ function validateAndCastWeaponSkill(profile, runtime, skillId, nowMs) {
   cd = Math.round(cd * (1 - getCooldownReduction(profile)));
 
   var lastCast = runtime.cooldowns[skillId] || 0;
-  if (nowMs - lastCast < cd) {
+  if (lastCast > 0 && nowMs - lastCast < cd) {
     return { ok: false, error: skill.name + " đang hồi chiêu." };
   }
   if (runtime.mp < (skill.manaCost || 0)) {
