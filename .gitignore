@@ -1,0 +1,34 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Database & Docker runtime data
+server/postgres_data/
+postgres_data/
+*.db
+*.sqlite
+
+# Node / Build / Logs
+node_modules/
+npm-debug.log*
+*.log
+*.tmp
+
+# Godot 4 cache & exports
+client/.godot/
+client/.import/
+client/export/
+client/builds/
+*.cfg
+*.uid.tmp
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+__pycache__/
+*.pyc
