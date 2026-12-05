@@ -43,7 +43,7 @@ func refresh() -> void:
 
 	if current_mode == 0:
 		title_label.text = "Cổng Dịch Chuyển Tây Du"
-		var zone_order := ["thien_cung", "hoa_qua_son", "hoa_diem_son", "hac_phong_son", "luu_sa_ha", "long_cung", "boss_arena"]
+		var zone_order := ["thien_cung", "hoa_qua_son", "hoa_diem_son", "hac_phong_son", "luu_sa_ha", "kim_si_linh", "long_cung", "boss_arena"]
 		var lv := int(GameState.profile.get("level", 1))
 		for z_id in zone_order:
 			var meta: Dictionary = GameConfig.ZONE_META[z_id]

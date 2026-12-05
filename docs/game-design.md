@@ -139,13 +139,17 @@ Người chơi chọn **1 Công pháp** khi hoàn tất hướng dẫn; **5 Côn
 - **6 Khu vực phiêu lưu**:
   1. **Hoa Quả Sơn** (Mở từ Lv 1): Bãi cỏ xanh ngọc, **Yêu Lang** đi bầy, rơi **Linh Thiết**, nhiệm vụ tân thủ thưởng **Kiếm Sắt**.
   2. **Hỏa Diệm Sơn** (Lv 5 + xong Q Hoa Quả Sơn): Đất tro núi lửa, **dòng dung nham** gây sát thương theo giây nếu giẫm phải, **Hỏa Diệm Yêu** chết để lại vũng lửa 4s, rơi **Hỏa Tinh**.
-  3. **Hắc Phong Sơn** (Lv 10): Rừng đá tối phủ sương, tinh anh **Hắc Hùng Tinh** đòn chậm nhưng mạnh, rơi **Huyền Thiết**.
-  4. **Lưu Sa Hà** (Lv 15): Bờ cát vàng & sông ngọc, **Sa Yêu Thủy Quái** ẩn dưới cát trồi lên đánh lén, rơi **Tử Kim Sa**.
-  5. **Long Cung** (Lv 20): Đáy biển ngọc lam & san hô, tinh anh **Hà Binh Giải Tướng** mai cua giảm 50% sát thương chính diện, rơi **Long Cung Thiết**.
-  6. **Thiên Cung / Boss Arena** (Lv 12+): 3 Boss khu vực (`Hắc Phong Đại Vương`, `Kim Sí Đại Bàng Vương`, `Đông Hải Long Vương`), mỗi Boss có:
+  3. **Hắc Phong Sơn** (Lv 8): Rừng đá tối phủ sương, tinh anh **Hắc Hùng Tinh** đòn chậm nhưng mạnh, rơi **Huyền Thiết**.
+  4. **Lưu Sa Hà** (Lv 12): Bờ cát vàng & sông ngọc, **Sa Yêu Thủy Quái** ẩn dưới cát trồi lên đánh lén, rơi **Tử Kim Sa**.
+  5. **Kim Sí Lĩnh** (Lv 14): Vách núi ánh kim, tinh anh **Kim Sí Đại Bàng**, rơi **Phượng Vũ**.
+  6. **Long Cung** (Lv 16): Đáy biển ngọc lam & san hô, tinh anh **Hà Binh Giải Tướng** mai cua giảm 50% sát thương chính diện, rơi **Long Cung Thiết**.
+  7. **Thiên Cung / Boss Arena** (Lv 10+): 3 Boss khu vực (`Hắc Phong Đại Vương`, `Kim Sí Đại Bàng Vương`, `Đông Hải Long Vương`), mỗi Boss có:
      - **Cảnh báo kỹ năng trên mặt đất (Telegraph 1.8s)** hiển thị vòng tròn/hình quạt đỏ rõ ràng trước khi gây sát thương.
      - **Phần thưởng cá nhân** cho mọi người chơi tham gia đánh Boss (hệ thống không tranh cướp loot).
      - **Thời gian hồi sinh** (15 giây ở MVP test, cấu hình được) và **giới hạn chống farm quá mức**: tối đa **3 lượt nhận thưởng Boss mỗi ngày**, vượt mức cần tiêu hao **Vé Thiên Cung**.
+- **Hiệu ứng môi trường & Cơ chế Rương Báu**:
+  - Mỗi bản đồ có **hiệu ứng hạt linh khí đặc trưng** (mây ngọc Thiên Cung, phấn hoa Hoa Quả Sơn, tàn lửa Hỏa Diệm Sơn, chướng khí Hắc Phong Sơn, cát vàng Lưu Sa Hà, lông kim Kim Sí Lĩnh, bọt nước Long Cung) trên nền bản đồ 16:9 sắc nét (`1500×836`).
+  - **Rương Báu 3 cấp** (`Rương Gỗ Linh Khí`, `Rương Huyền Thiết`, `Rương Tiên Bảo`) xuất hiện tại các khu mạo hiểm (**Thiên Cung sảnh chờ an toàn không đặt rương**). Mở rương qua máy chủ (`OPEN_CHEST` / `chest_open`) thưởng Vàng, EXP, nguyên liệu đặc trưng khu vực và tỉ lệ rơi sách Công pháp / Mảnh hiếm / `Vé Thiên Cung`, kèm **hồi chiêu cá nhân 120 giây** lưu trên PostgreSQL (đổi thiết bị vẫn giữ đúng bộ đếm hồi chiêu).
 
 ---
 
@@ -161,14 +165,16 @@ Người chơi chọn **1 Công pháp** khi hoàn tất hướng dẫn; **5 Côn
 | `7` | C → S | `ZONE_CHAT` | `{ channel: "zone" \| "party", text }` |
 | `8` | C → S | `PICKUP_LOOT` | `{ dropId }` |
 | `9` | C → S | `INTERACT` | `{ targetId }` |
-| `100` | S → C | `SNAPSHOT` | Trạng thái toàn bộ players, enemies, hazards, projectiles, cooldowns |
-| `101` | S → C | `PLAYER_EVENT` | Hiệu ứng tung chiêu, trúng đòn, khiên, đổi vũ khí/Pháp tướng |
+| `10` | C → S | `OPEN_CHEST` | `{ chestId }` |
+| `100` | S → C | `SNAPSHOT` | Trạng thái toàn bộ players, enemies, chests, hazards, projectiles, cooldowns |
+| `101` | S → C | `PLAYER_EVENT` | Hiệu ứng tung chiêu, mở rương, khiên, đổi vũ khí/Pháp tướng |
 | `102` | S → C | `ENEMY_EVENT` | Quái tấn công, chết, hồi sinh, vũng lửa |
 | `103` | S → C | `BOSS_TELEGRAPH` | `{ bossId, skillId, x, y, radius, durationMs, shape }` |
 | `104` | S → C | `LOOT_DROP` | Phần thưởng cá nhân đã lưu máy chủ (`exp`, `gold`, `items`) |
 | `105` | S → C | `CHAT_BROADCAST` | `{ channel, senderName, senderId, text, timestamp }` |
 | `106` | S → C | `QUEST_PROGRESS` | Cập nhật tiến độ nhiệm vụ & thông báo lên cấp |
 | `107` | S → C | `ERROR_NOTICE` | Cảnh báo hồi chiêu, thiếu linh lực, hết lượt Boss |
+| `108` | S → C | `CHEST_REWARD` | `{ chestId, chestName, tier, gold, exp, items, readyAt, profile, stats }` |
 
 ---
 

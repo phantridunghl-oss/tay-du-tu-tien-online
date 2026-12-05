@@ -123,6 +123,7 @@ function createDefaultCharacter(userId, input, nowMs) {
       limit: C.DAILY_BOSS_LIMIT,
       totalKills: 0
     },
+    openedChests: {},
     stance: "tieu_tuong", // Pháp tướng mặc định khi dùng Kim Cô Bổng
     createdAt: ts,
     updatedAt: ts
@@ -158,6 +159,7 @@ function normalizeCharacter(profile, nowMs) {
   if (!profile.gongfas) { profile.gongfas = {}; }
   if (!profile.equippedGongfa) { profile.equippedGongfa = { chu_dong: null, phong_thu: null, bi_dong: null }; }
   if (!profile.quests) { profile.quests = { active: {}, completed: [] }; }
+  if (!profile.openedChests) { profile.openedChests = {}; }
   if (!profile.stance) { profile.stance = "tieu_tuong"; }
 
   return profile;

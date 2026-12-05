@@ -159,7 +159,8 @@ function sendSnapshot(dispatcher, state, targetPresences) {
     players: playersOut,
     enemies: enemiesOut,
     tempPools: state.tempPools,
-    hazards: state.zoneDef.hazards || []
+    hazards: state.zoneDef.hazards || [],
+    chests: state.zoneDef.chests || []
   }, targetPresences);
 }
 
@@ -661,6 +662,60 @@ function matchLoop(ctx, logger, nk, dispatcher, tick, state, messages) {
           sendTo(dispatcher, C.OPCODES.PLAYER_EVENT, {
             type: "profile_synced",
             player: buildPlayerSnapshot(player)
+          });
+        }
+      }
+    } else if (msg.opCode === C.OPCODES.OPEN_CHEST) {
+      var chestId = data.chestId;
+      var zoneChests = state.zoneDef.chests || [];
+      var targetChest = null;
+      var ci;
+      for (ci = 0; ci < zoneChests.length; ci++) {
+        if (zoneChests[ci].id === chestId) {
+          targetChest = zoneChests[ci];
+          break;
+        }
+      }
+      if (!targetChest) {
+        sendTo(dispatcher, C.OPCODES.ERROR_NOTICE, { message: "Không tìm thấy rương báu trong khu vực." }, [player.presence]);
+      } else if (distance(player.x, player.y, targetChest.x, targetChest.y) > 140) {
+        sendTo(dispatcher, C.OPCODES.ERROR_NOTICE, { message: "Hãy tiến lại gần rương báu hơn để mở." }, [player.presence]);
+      } else {
+        var chestNow = Math.max(nowMs, Date.now());
+        var loadedC = Store.loadCharacterProfile(nk, player.userId, chestNow);
+        var cProfile = (loadedC && loadedC.profile) ? loadedC.profile : player.profile;
+        var cVer = loadedC ? loadedC.version : player.storageVersion;
+        var chestRes = Prog.openTreasureChest(cProfile, state.zoneId, chestId, chestNow);
+        if (!chestRes.ok) {
+          sendTo(dispatcher, C.OPCODES.ERROR_NOTICE, { message: chestRes.error }, [player.presence]);
+        } else {
+          var savedC = Store.saveCharacterProfile(nk, logger, player.userId, cProfile, cVer);
+          player.profile = cProfile;
+          player.storageVersion = savedC.version;
+          Combat.syncRuntimeStats(player.combat, cProfile);
+          sendTo(dispatcher, C.OPCODES.CHEST_REWARD, {
+            chestId: chestRes.chestId,
+            chestName: chestRes.chestName,
+            tier: chestRes.tier,
+            gold: chestRes.gold,
+            exp: chestRes.exp,
+            leveledUp: chestRes.leveledUp,
+            newLevel: chestRes.level,
+            items: chestRes.items,
+            cooldownMs: chestRes.cooldownMs,
+            readyAt: chestRes.readyAt,
+            profile: cProfile,
+            stats: savedC.stats
+          }, [player.presence]);
+          sendTo(dispatcher, C.OPCODES.QUEST_PROGRESS, {
+            quests: cProfile.quests
+          }, [player.presence]);
+          sendTo(dispatcher, C.OPCODES.PLAYER_EVENT, {
+            type: "chest_opened",
+            userId: player.userId,
+            chestId: chestId,
+            x: Math.round(targetChest.x),
+            y: Math.round(targetChest.y)
           });
         }
       }

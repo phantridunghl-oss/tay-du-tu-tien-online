@@ -12,6 +12,7 @@ signal chat_received(msg: Dictionary)
 signal quest_updated(quests: Dictionary)
 signal notice_received(message: String)
 signal warehouse_updated(warehouse: Dictionary)
+signal chest_reward_received(reward: Dictionary)
 
 var user_id: String = ""
 var username: String = ""
@@ -87,3 +88,11 @@ func append_chat(msg: Dictionary) -> void:
 	if chat_history.size() > 60:
 		chat_history.pop_front()
 	chat_received.emit(msg)
+
+func get_chest_cooldown_sec(chest_id: String) -> int:
+	var opened: Dictionary = profile.get("openedChests", {})
+	var ready_at_ms := int(opened.get(chest_id, 0))
+	var now_ms := int(Time.get_unix_time_from_system() * 1000.0)
+	if ready_at_ms <= now_ms:
+		return 0
+	return int(ceil(float(ready_at_ms - now_ms) / 1000.0))

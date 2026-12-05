@@ -42,6 +42,25 @@ func spawn_floating_text(pos: Vector2, text: String, color: Color = Color(1.0, 0
 		"max_life": 0.75
 	})
 
+func spawn_chest_burst(pos: Vector2, tier: String = "common") -> void:
+	var col := Color(0.98, 0.82, 0.28)
+	if tier == "rare":
+		col = Color(0.36, 0.84, 1.0)
+	elif tier == "epic":
+		col = Color(0.86, 0.45, 1.0)
+	effects.append({"kind": "ring", "pos": pos, "radius": 62.0, "color": col, "life": 0.65, "max_life": 0.65})
+	for i in range(10):
+		var ang := (TAU / 10.0) * float(i) + randf_range(-0.2, 0.2)
+		var spd := randf_range(55.0, 120.0)
+		effects.append({
+			"kind": "spark",
+			"pos": pos,
+			"vel": Vector2(cos(ang), sin(ang)) * spd,
+			"color": col,
+			"life": 0.55,
+			"max_life": 0.55
+		})
+
 func _process(delta: float) -> void:
 	if effects.is_empty():
 		return
@@ -50,6 +69,9 @@ func _process(delta: float) -> void:
 		ef["life"] -= delta
 		if ef["kind"] == "text":
 			ef["pos"] += Vector2(0, -34.0 * delta)
+		elif ef["kind"] == "spark":
+			ef["pos"] += ef["vel"] * delta
+			ef["vel"] *= 0.94
 		if ef["life"] > 0.0:
 			next.append(ef)
 	effects = next
@@ -80,5 +102,7 @@ func _draw() -> void:
 				draw_arc(p, ef["radius"] * 0.75, 0.0, TAU, 20, col, 2.5)
 			"ring":
 				draw_arc(ef["pos"], ef["radius"] * (1.3 - alpha * 0.3), 0.0, TAU, 24, col, 3.5)
+			"spark":
+				draw_circle(ef["pos"], 4.0 * alpha + 1.5, col)
 			"text":
 				draw_string(font, ef["pos"], str(ef["text"]), HORIZONTAL_ALIGNMENT_CENTER, -1, 15, col)

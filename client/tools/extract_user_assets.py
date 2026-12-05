@@ -125,10 +125,10 @@ def extract_maps():
     ]
     for doc, member, out_name in map_specs:
         im = read_docx_image(doc, member).convert("RGB")
-        # Cắt bỏ dấu sao nhỏ ở góc dưới phải (2.5%) và chuẩn hóa kích thước 1280x714
+        # Cắt bỏ dấu sao nhỏ ở góc dưới phải (2.5%) và chuẩn hóa kích thước 1500x836 (16:9 sắc nét)
         w, h = im.size
         im = im.crop((0, 0, int(w * 0.975), int(h * 0.975)))
-        im = im.resize((1280, 714), Image.Resampling.LANCZOS)
+        im = im.resize((1500, 836), Image.Resampling.LANCZOS)
         im.save(os.path.join(MAPS_DIR, out_name), "PNG", optimize=True)
     print(f"Extracted {len(map_specs)} maps.")
 

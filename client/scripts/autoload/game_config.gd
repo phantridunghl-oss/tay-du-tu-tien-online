@@ -14,6 +14,7 @@ const OPCODES := {
 	"ZONE_CHAT": 7,
 	"PICKUP_LOOT": 8,
 	"INTERACT": 9,
+	"OPEN_CHEST": 10,
 	"SNAPSHOT": 100,
 	"PLAYER_EVENT": 101,
 	"ENEMY_EVENT": 102,
@@ -21,7 +22,8 @@ const OPCODES := {
 	"LOOT_DROP": 104,
 	"CHAT_BROADCAST": 105,
 	"QUEST_PROGRESS": 106,
-	"ERROR_NOTICE": 107
+	"ERROR_NOTICE": 107,
+	"CHEST_REWARD": 108
 }
 
 const SERVER_PRESETS := [
@@ -106,6 +108,7 @@ const ZONE_META := {
 	"hoa_diem_son": {"name": "Hỏa Diệm Sơn", "subtitle": "Hỏa Diệm Yêu & Dung nham", "min_level": 3, "bgm": "res://assets/audio/bgm_hoa_diem_son.wav", "drop": "Hỏa Tinh"},
 	"hac_phong_son": {"name": "Hắc Phong Sơn", "subtitle": "Tinh anh Hắc Hùng Tinh", "min_level": 8, "bgm": "res://assets/audio/bgm_hac_phong_son.wav", "drop": "Huyền Thiết"},
 	"luu_sa_ha": {"name": "Lưu Sa Hà", "subtitle": "Sa Yêu Thủy Quái", "min_level": 12, "bgm": "res://assets/audio/bgm_luu_sa_ha.wav", "drop": "Tử Kim Sa"},
+	"kim_si_linh": {"name": "Kim Sí Lĩnh", "subtitle": "Tinh anh Kim Sí Đại Bàng", "min_level": 14, "bgm": "res://assets/audio/bgm_kim_si_linh.wav", "drop": "Phượng Vũ"},
 	"long_cung": {"name": "Long Cung", "subtitle": "Hà Binh Giải Tướng", "min_level": 16, "bgm": "res://assets/audio/bgm_long_cung.wav", "drop": "Long Cung Thiết"},
 	"boss_arena": {"name": "Thiên Cung / Boss Arena", "subtitle": "3 Boss Khu Vực", "min_level": 10, "bgm": "res://assets/audio/bgm_boss_arena.wav", "drop": "Huyền Thiết, Phượng Vũ, Định Hải Thần Thiết"}
 }

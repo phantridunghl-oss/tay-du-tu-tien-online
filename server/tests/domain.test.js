@@ -202,3 +202,31 @@ test("Boss daily limit (3/day) and Vé Thiên Cung bypass", () => {
   assert.equal(ticketRes.usedTicket, true);
   assert.equal(profile.inventory.ve_thien_cung, 0);
 });
+
+test("Treasure chest rewards, per-player cooldown, and safe lobby exclusion", () => {
+  const { profile } = Char.createDefaultCharacter("u7", { name: "DaoMoRuong" }, 1000000);
+  const startGold = profile.gold;
+
+  // Thiên Cung là sảnh chờ an toàn -> không có rương
+  const safeRes = Prog.openTreasureChest(profile, "thien_cung", "chest_hqs_1", 1000000);
+  assert.equal(safeRes.ok, false);
+
+  // Mở rương tại Hoa Quả Sơn với rng cố định để kiểm tra cả phần thưởng phụ
+  const r1 = Prog.openTreasureChest(profile, "hoa_qua_son", "chest_hqs_1", 1000000, () => 0.1);
+  assert.equal(r1.ok, true);
+  assert.ok(r1.gold >= 80 && r1.gold <= 150);
+  assert.equal(r1.exp, 35);
+  assert.ok(r1.items.linh_thiet >= 1);
+  assert.ok(profile.gold > startGold);
+  assert.equal(profile.openedChests.chest_hqs_1, 1120000);
+
+  // Mở lại ngay khi chưa hết 120s cooldown -> bị từ chối
+  const blocked = Prog.openTreasureChest(profile, "hoa_qua_son", "chest_hqs_1", 1030000);
+  assert.equal(blocked.ok, false);
+  assert.equal(blocked.cooldownRemainingMs, 90000);
+
+  // Hết cooldown -> mở lại bình thường
+  const r2 = Prog.openTreasureChest(profile, "hoa_qua_son", "chest_hqs_1", 1120001, () => 0.8);
+  assert.equal(r2.ok, true);
+});
+

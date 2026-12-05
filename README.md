@@ -19,8 +19,10 @@ Tài liệu thiết kế chi tiết: [docs/game-design.md](docs/game-design.md)
   - Chuỗi vũ khí 5 cấp: `Gậy Gỗ` → `Kiếm Sắt` (thưởng nhiệm vụ Hoa Quả Sơn) → `Kiếm Thép` → `Kiếm Lửa` (thiêu đốt) → `Kiếm Huyền Thoại` (ánh tím + Huyền Quang Trảm). Đổi vũ khí cập nhật ngay hình ảnh cầm tay trên nhân vật và chỉ số UI.
   - Hoàn thiện **Như Ý Kim Cô Bổng** (2 Pháp Tướng `Tiểu Tướng` / `Đại Tướng`, nội tại `Tề Thiên Chiến Ý` / `Bạo Thể`, 4 kỹ năng) và **Nỏ Liên Châu** (tầm xa, tích `0–8 Linh Tiễn`, nạp 2s, nội tại `Cao Lỗ Truyền Thừa`, 4 kỹ năng). **Tru Tiên Tứ Kiếm** hiển thị ở trạng thái *Sắp ra mắt (Coming Soon)*.
   - 6 Công pháp cơ bản (`Kiếm Khí`, `Hỏa Cầu Thuật`, `Băng Tiễn`, `Lôi Quang`, `Hộ Thể Kim Quang`, `Chưởng Ấn`) + 3 Bị động, có giao diện **Công pháp** xem chỉ số, trang bị & nâng cấp 1–5; được máy chủ kiểm tra năng lượng, hồi chiêu và chống choáng vô tận.
-- **Thế giới Multiplayer & Boss**:
-  - Sảnh chờ **Thiên Cung** (NPC Hướng Dẫn, Lò Rèn, Kho Đồ, Cổng Dịch Chuyển, Phong Thần Bảng, Tổ Đội) + 6 khu vực (`Hoa Quả Sơn`, `Hỏa Diệm Sơn` có dung nham, `Hắc Phong Sơn`, `Lưu Sa Hà`, `Long Cung`, `Thiên Cung / Boss Arena`).
+- **Thế giới Multiplayer, Môi trường & Rương Báu**:
+  - Sảnh chờ **Thiên Cung** (NPC Hướng Dẫn, Lò Rèn, Kho Đồ, Cổng Dịch Chuyển, Phong Thần Bảng, Tổ Đội) + 7 bản đồ phiêu lưu & Boss (`Hoa Quả Sơn`, `Hỏa Diệm Sơn` có dung nham, `Hắc Phong Sơn`, `Lưu Sa Hà`, `Kim Sí Lĩnh`, `Long Cung`, `Thiên Cung / Boss Arena`).
+  - Bản đồ top-down 16:9 độ phân giải cao (`1500×836`) kèm hiệu ứng hạt linh khí đặc trưng theo từng vùng (mây ngọc, tàn lửa dung nham, chướng khí, cát bay, lông kim, bọt biển).
+  - **Cơ chế Mở Rương Có Quà** (3 cấp rương tại các khu phiêu lưu; sảnh Thiên Cung không có rương): thưởng Vàng, EXP, nguyên liệu khu vực và tỉ lệ rơi Sách Công Pháp / Mảnh hiếm / `Vé Thiên Cung`, hồi chiêu 120 giây lưu bền vững trên máy chủ PostgreSQL.
   - Hiển thị người chơi khác theo thời gian thực, chat khu vực/tổ đội, Boss có cảnh báo trên mặt đất, phần thưởng cá nhân và giới hạn 3 lượt/ngày (+ `Vé Thiên Cung`).
 
 ---
@@ -57,7 +59,7 @@ tay-du-tu-tien-online/
     ├── project.godot            # Dự án Godot 4.3+ (PC + Mobile viewport & InputMap)
     ├── icon.svg
     ├── tools/generate_assets.py # Script tự sinh icon PNG & nhạc nền WAV gốc
-    ├── assets/                  # Icon 2D & 7 bản nhạc nền WAV ngũ cung Á Đông
+    ├── assets/                  # Icon 2D & 8 bản nhạc nền WAV ngũ cung Á Đông
     ├── scenes/                  # Các scene .tscn (AppRoot, Login, Create, World, HUD, Panels)
     └── scripts/                 # GDScript 4 (autoloads, entities, world, UI)
 ```
@@ -123,7 +125,7 @@ Lệnh sẽ đọc `TEST_ACCOUNT_1_EMAIL` / `TEST_ACCOUNT_1_PASSWORD` và `TEST_
 
 ## 6. Nguồn tài nguyên (Asset Credits)
 - **Bản đồ Top-Down (10 bản đồ), Sprite Quái & Boss (9 mô hình), Bộ Icon Nguyên liệu/Pháp Tướng/Kỹ năng và Ngoại hình Vũ khí Thần Khí 5 cấp**: Trích xuất trực tiếp, cắt tách nền trong suốt bằng script [extract_user_assets.py](client/tools/extract_user_assets.py) từ bộ tài liệu thiết kế gốc do tác giả dự án cung cấp (`UI Icon 1–5.docx`, `Nhu_Y_Kim_Co_Bong.docx`, `No_Lien_Chau.docx`, `Quai va Boss nang cap kim co.docx`).
-- **Biểu tượng cơ bản, nhân vật 2D hình khối & 7 bản nhạc nền ngũ cung WAV (`client/assets/audio/*.wav`)**: Sinh tự động 100% bằng script mã nguồn mở [generate_assets.py](client/tools/generate_assets.py) (giấy phép **MIT / CC0**), không sử dụng tài nguyên bản quyền của bên thứ ba.
+- **Biểu tượng cơ bản, nhân vật 2D hình khối & 8 bản nhạc nền ngũ cung WAV (`client/assets/audio/*.wav`)**: Sinh tự động 100% bằng script mã nguồn mở [generate_assets.py](client/tools/generate_assets.py) (giấy phép **MIT / CC0**), không sử dụng tài nguyên bản quyền của bên thứ ba.
 
 ---
 

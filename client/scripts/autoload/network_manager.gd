@@ -253,6 +253,10 @@ func _dispatch_opcode(op: int, data: Dictionary) -> void:
 				GameState.quest_updated.emit(data["quests"])
 		107: # ERROR_NOTICE
 			GameState.notice_received.emit(str(data.get("message", "")))
+		108: # CHEST_REWARD
+			if data.has("profile"):
+				GameState.apply_character_payload({"profile": data["profile"], "stats": data.get("stats", GameState.stats), "hasCharacter": true})
+			GameState.chest_reward_received.emit(data)
 
 # ==============================================================================
 # CHẾ ĐỘ CHƠI THỬ CỤC BỘ (OFFLINE DEMO SANDBOX)
@@ -347,6 +351,7 @@ func _offline_call_rpc(rpc_id: String, payload: Dictionary) -> Dictionary:
 				"equippedGongfa": {"chu_dong": null, "phong_thu": null, "bi_dong": null},
 				"quests": {"active": {"q_tutorial_thien_cung": {"id": "q_tutorial_thien_cung", "progress": {"talk_guide": 0}}}, "completed": []},
 				"bossDaily": {"dayKey": "demo", "used": 0, "limit": 3, "totalKills": 0},
+				"openedChests": {},
 				"stance": "tieu_tuong"
 			}
 			db["profile"] = prof
@@ -364,7 +369,7 @@ func _offline_call_rpc(rpc_id: String, payload: Dictionary) -> Dictionary:
 			prof["currentZone"] = z_id
 			db["profile"] = prof
 			_save_offline_db(db)
-			return {"ok": true, "data": {"matchId": "offline_" + z_id, "zone": {"id": z_id, "name": z_meta["name"], "isSafeZone": z_id == "thien_cung"}, "profile": prof, "stats": _compute_offline_stats(prof)}}
+			return {"ok": true, "data": {"matchId": "offline_" + z_id, "zone": {"id": z_id, "name": z_meta["name"], "isSafeZone": z_id == "thien_cung", "chests": _get_offline_chests(z_id)}, "profile": prof, "stats": _compute_offline_stats(prof)}}
 
 		"quest_action":
 			var act := str(payload.get("action", ""))
@@ -491,6 +496,53 @@ func _offline_call_rpc(rpc_id: String, payload: Dictionary) -> Dictionary:
 
 	return {"ok": true, "data": {}}
 
+func _get_offline_chests(zone_id: String) -> Array:
+	match zone_id:
+		"hoa_qua_son":
+			return [
+				{"id": "chest_hqs_1", "tier": "common", "name": "Rương Gỗ Linh Khí", "x": 330, "y": 560},
+				{"id": "chest_hqs_2", "tier": "common", "name": "Rương Gỗ Linh Khí", "x": 1090, "y": 490},
+				{"id": "chest_hqs_3", "tier": "common", "name": "Rương Gỗ Linh Khí", "x": 1320, "y": 910},
+				{"id": "chest_hqs_4", "tier": "common", "name": "Rương Gỗ Linh Khí", "x": 1390, "y": 260}
+			]
+		"hoa_diem_son":
+			return [
+				{"id": "chest_hds_1", "tier": "rare", "name": "Rương Huyền Thiết", "x": 520, "y": 310},
+				{"id": "chest_hds_2", "tier": "rare", "name": "Rương Huyền Thiết", "x": 1140, "y": 330},
+				{"id": "chest_hds_3", "tier": "rare", "name": "Rương Huyền Thiết", "x": 1460, "y": 830}
+			]
+		"hac_phong_son":
+			return [
+				{"id": "chest_hps_1", "tier": "rare", "name": "Rương Huyền Thiết", "x": 540, "y": 340},
+				{"id": "chest_hps_2", "tier": "rare", "name": "Rương Huyền Thiết", "x": 1020, "y": 840},
+				{"id": "chest_hps_3", "tier": "rare", "name": "Rương Huyền Thiết", "x": 1480, "y": 420}
+			]
+		"luu_sa_ha":
+			return [
+				{"id": "chest_lsh_1", "tier": "rare", "name": "Rương Huyền Thiết", "x": 480, "y": 340},
+				{"id": "chest_lsh_2", "tier": "rare", "name": "Rương Huyền Thiết", "x": 1120, "y": 300},
+				{"id": "chest_lsh_3", "tier": "rare", "name": "Rương Huyền Thiết", "x": 1440, "y": 820}
+			]
+		"kim_si_linh":
+			return [
+				{"id": "chest_ksl_1", "tier": "epic", "name": "Rương Tiên Bảo", "x": 540, "y": 320},
+				{"id": "chest_ksl_2", "tier": "epic", "name": "Rương Tiên Bảo", "x": 1120, "y": 840},
+				{"id": "chest_ksl_3", "tier": "epic", "name": "Rương Tiên Bảo", "x": 1460, "y": 440}
+			]
+		"long_cung":
+			return [
+				{"id": "chest_lc_1", "tier": "epic", "name": "Rương Tiên Bảo", "x": 560, "y": 320},
+				{"id": "chest_lc_2", "tier": "epic", "name": "Rương Tiên Bảo", "x": 1100, "y": 860},
+				{"id": "chest_lc_3", "tier": "epic", "name": "Rương Tiên Bảo", "x": 1480, "y": 480}
+			]
+		"boss_arena":
+			return [
+				{"id": "chest_ba_1", "tier": "epic", "name": "Rương Tiên Bảo", "x": 260, "y": 600},
+				{"id": "chest_ba_2", "tier": "epic", "name": "Rương Tiên Bảo", "x": 1340, "y": 600}
+			]
+		_:
+			return []
+
 func _init_offline_zone(zone_id: String) -> void:
 	_offline_enemies.clear()
 	_offline_player_pos = Vector2(800, 600) if zone_id == "thien_cung" else Vector2(260, 600)
@@ -503,6 +555,9 @@ func _init_offline_zone(zone_id: String) -> void:
 	elif zone_id == "hoa_diem_son":
 		for i in range(4):
 			_offline_enemies.append({"id": "hoa_diem_yeu_%d" % i, "templateId": "hoa_diem_yeu", "name": "Hỏa Diệm Yêu", "tier": "normal", "level": 6, "x": 740 + i * 160, "y": 540, "hp": 120, "maxHp": 120, "alive": true, "respawnAt": 0})
+	elif zone_id == "kim_si_linh":
+		for i in range(3):
+			_offline_enemies.append({"id": "kim_si_dai_bang_%d" % i, "templateId": "kim_si_dai_bang", "name": "Kim Sí Đại Bàng", "tier": "elite", "level": 14, "x": 800 + i * 240, "y": 480 + (i % 2) * 160, "hp": 460, "maxHp": 460, "alive": true, "respawnAt": 0})
 	elif zone_id == "boss_arena":
 		_offline_enemies.append({"id": "boss_1", "templateId": "hac_phong_dai_vuong", "name": "Hắc Phong Đại Vương", "tier": "boss", "level": 14, "x": 800, "y": 420, "hp": 600, "maxHp": 600, "alive": true, "respawnAt": 0})
 	_emit_offline_snapshot()
@@ -540,7 +595,8 @@ func _emit_offline_snapshot() -> void:
 			"maxMp": st["maxMp"],
 			"linhTien": _offline_bolts
 		}],
-		"enemies": _offline_enemies.duplicate(true)
+		"enemies": _offline_enemies.duplicate(true),
+		"chests": _get_offline_chests(GameState.current_zone_id)
 	}
 	_dispatch_opcode(100, snap)
 
@@ -552,6 +608,63 @@ func _offline_handle_match_data(opcode: int, payload: Dictionary) -> void:
 		_dispatch_opcode(101, {"type": "stance_switched", "userId": GameState.user_id, "stance": _offline_stance})
 	elif opcode == 7:
 		_dispatch_opcode(105, {"channel": str(payload.get("channel", "zone")), "senderName": GameState.profile.get("name", "Bạn"), "text": str(payload.get("text", ""))})
+	elif opcode == 10:
+		var cid := str(payload.get("chestId", ""))
+		var z_chests := _get_offline_chests(GameState.current_zone_id)
+		var target_c: Dictionary = {}
+		for ch in z_chests:
+			if str(ch["id"]) == cid:
+				target_c = ch
+				break
+		if target_c.is_empty():
+			_dispatch_opcode(107, {"message": "Không tìm thấy rương báu."})
+			return
+		var now_unix_ms := int(Time.get_unix_time_from_system() * 1000.0)
+		var db := _load_offline_db()
+		var prof: Dictionary = db.get("profile", GameState.profile)
+		if not prof.has("openedChests"):
+			prof["openedChests"] = {}
+		var ready_at := int(prof["openedChests"].get(cid, 0))
+		if ready_at > now_unix_ms:
+			var wait_s := int(ceil(float(ready_at - now_unix_ms) / 1000.0))
+			_dispatch_opcode(107, {"message": "Rương đang hồi linh khí (%ds)." % wait_s})
+			return
+		var tier := str(target_c.get("tier", "common"))
+		var gold_gain := 110 if tier == "common" else (280 if tier == "rare" else 580)
+		var exp_gain := 35 if tier == "common" else (85 if tier == "rare" else 180)
+		var mat_id := "linh_thiet"
+		match GameState.current_zone_id:
+			"hoa_diem_son": mat_id = "hoa_tinh"
+			"hac_phong_son": mat_id = "huyen_thiet"
+			"luu_sa_ha": mat_id = "tu_kim_sa"
+			"kim_si_linh": mat_id = "phuong_vu"
+			"long_cung": mat_id = "long_cung_thiet"
+		prof["gold"] = int(prof.get("gold", 0)) + gold_gain
+		prof["inventory"][mat_id] = int(prof["inventory"].get(mat_id, 0)) + 2
+		prof["exp"] = int(prof.get("exp", 0)) + exp_gain
+		var lv_up := false
+		if prof["exp"] >= 60 * int(prof.get("level", 1)):
+			prof["exp"] = 0
+			prof["level"] = int(prof.get("level", 1)) + 1
+			lv_up = true
+		var next_ready := now_unix_ms + 120000
+		prof["openedChests"][cid] = next_ready
+		db["profile"] = prof
+		_save_offline_db(db)
+		_dispatch_opcode(108, {
+			"chestId": cid,
+			"chestName": target_c["name"],
+			"tier": tier,
+			"gold": gold_gain,
+			"exp": exp_gain,
+			"leveledUp": lv_up,
+			"newLevel": prof["level"],
+			"items": {mat_id: 2},
+			"readyAt": next_ready,
+			"profile": prof,
+			"stats": _compute_offline_stats(prof)
+		})
+		_dispatch_opcode(101, {"type": "chest_opened", "userId": GameState.user_id, "x": target_c["x"], "y": target_c["y"]})
 	elif opcode == 2 or opcode == 4 or opcode == 6:
 		var st := _compute_offline_stats(GameState.profile)
 		var mult := 1.4 if opcode != 2 else 1.0

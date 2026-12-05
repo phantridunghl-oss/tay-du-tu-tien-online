@@ -498,6 +498,89 @@ function checkAndConsumeBossEntry(profile, useTicket, nowMs) {
   };
 }
 
+function openTreasureChest(profile, zoneId, chestId, nowMs, rng) {
+  var rand = typeof rng === "function" ? rng : defaultRng;
+  var ts = nowMs || Date.now();
+  Char.normalizeCharacter(profile, ts);
+  if (!profile.openedChests) {
+    profile.openedChests = {};
+  }
+
+  var zone = C.ZONES[zoneId];
+  if (!zone || !zone.chests || zone.chests.length === 0) {
+    return { ok: false, error: "Khu vực này không có rương báu." };
+  }
+
+  var chest = null;
+  var i;
+  for (i = 0; i < zone.chests.length; i++) {
+    if (zone.chests[i].id === chestId) {
+      chest = zone.chests[i];
+      break;
+    }
+  }
+  if (!chest) {
+    return { ok: false, error: "Không tìm thấy rương báu trong khu vực." };
+  }
+
+  var readyAt = profile.openedChests[chestId] || 0;
+  if (readyAt > ts) {
+    var waitSec = Math.max(1, Math.ceil((readyAt - ts) / 1000));
+    return {
+      ok: false,
+      error: "Rương đang hồi linh khí, vui lòng đợi thêm " + waitSec + " giây.",
+      cooldownRemainingMs: readyAt - ts,
+      readyAt: readyAt
+    };
+  }
+
+  var tierDef = (C.CHEST_TIERS && C.CHEST_TIERS[chest.tier]) ? C.CHEST_TIERS[chest.tier] : C.CHEST_TIERS.common;
+  var goldMin = tierDef.goldMin || 50;
+  var goldMax = tierDef.goldMax || goldMin;
+  var goldGain = goldMin + Math.floor(rand() * (goldMax - goldMin + 1));
+  profile.gold = (profile.gold || 0) + goldGain;
+
+  var expGain = tierDef.expReward || 0;
+  var expRes = Char.addExpAndLevelUp(profile, expGain);
+
+  var matId = zone.primaryMaterial || "linh_thiet";
+  var matMin = tierDef.matMin || 1;
+  var matMax = tierDef.matMax || matMin;
+  var matQty = matMin + Math.floor(rand() * (matMax - matMin + 1));
+  addItemToInventory(profile, matId, matQty);
+
+  var itemsGranted = {};
+  itemsGranted[matId] = matQty;
+
+  if (tierDef.bonusItems && tierDef.bonusItems.length > 0 && rand() < (tierDef.bonusChance || 0)) {
+    var bonusIdx = Math.min(tierDef.bonusItems.length - 1, Math.floor(rand() * tierDef.bonusItems.length));
+    var bonusId = tierDef.bonusItems[bonusIdx];
+    addItemToInventory(profile, bonusId, 1);
+    itemsGranted[bonusId] = (itemsGranted[bonusId] || 0) + 1;
+  }
+
+  syncCollectQuests(profile);
+
+  var cooldownMs = tierDef.cooldownMs || 120000;
+  var nextReadyAt = ts + cooldownMs;
+  profile.openedChests[chestId] = nextReadyAt;
+
+  return {
+    ok: true,
+    chestId: chestId,
+    chestName: chest.name || tierDef.name,
+    tier: chest.tier || "common",
+    gold: goldGain,
+    exp: expGain,
+    leveledUp: expRes.leveledUp,
+    level: expRes.level,
+    items: itemsGranted,
+    cooldownMs: cooldownMs,
+    readyAt: nextReadyAt,
+    profile: profile
+  };
+}
+
 module.exports = {
   addItemToInventory: addItemToInventory,
   hasMaterials: hasMaterials,
@@ -515,5 +598,6 @@ module.exports = {
   upgradeGongfa: upgradeGongfa,
   forgeAction: forgeAction,
   isZoneUnlocked: isZoneUnlocked,
-  checkAndConsumeBossEntry: checkAndConsumeBossEntry
+  checkAndConsumeBossEntry: checkAndConsumeBossEntry,
+  openTreasureChest: openTreasureChest
 };

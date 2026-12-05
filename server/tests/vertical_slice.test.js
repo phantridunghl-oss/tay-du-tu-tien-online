@@ -319,6 +319,7 @@ test("Vertical slice end-to-end: Auth -> Create -> Thiên Cung -> Hoa Quả Sơn
   const snapshot = eventsAfterMove.find((e) => e.opCode === C.OPCODES.SNAPSHOT);
   assert.ok(snapshot);
   assert.equal(snapshot.data.players.length, 2);
+  assert.ok(Array.isArray(snapshot.data.chests) && snapshot.data.chests.length === 4);
 
   // 5. Cả 2 cùng đánh đàn Yêu Lang (User A dùng Kiếm Khí + đánh thường, User B dùng đánh thường)
   h.stepMatch(matchId, [
@@ -356,6 +357,32 @@ test("Vertical slice end-to-end: Auth -> Create -> Thiên Cung -> Hoa Quả Sơn
     assert.equal(wolf.alive, false);
   }
 
+  // 5b. Mở Rương Báu tại Hoa Quả Sơn -> nhận quà & khóa cooldown 120s trên server
+  h.drainOutbox(matchId);
+  m.state.players["user-a"].x = 330;
+  m.state.players["user-a"].y = 560;
+  h.stepMatch(matchId, [
+    { opCode: C.OPCODES.OPEN_CHEST, sender: prA, data: { chestId: "chest_hqs_1" } }
+  ], 1);
+  const chestOut = h.drainOutbox(matchId);
+  const chestReward = chestOut.find((e) => e.opCode === C.OPCODES.CHEST_REWARD);
+  assert.ok(chestReward, "Server must send CHEST_REWARD");
+  assert.equal(chestReward.data.chestId, "chest_hqs_1");
+  assert.ok(chestReward.data.gold >= 80);
+  assert.ok(chestReward.data.items.linh_thiet >= 1);
+  assert.ok(chestReward.data.readyAt > Date.now());
+  const chestEv = chestOut.find((e) => e.opCode === C.OPCODES.PLAYER_EVENT && e.data.type === "chest_opened");
+  assert.ok(chestEv);
+
+  // Mở lại ngay lập tức -> từ chối vì cooldown
+  h.stepMatch(matchId, [
+    { opCode: C.OPCODES.OPEN_CHEST, sender: prA, data: { chestId: "chest_hqs_1" } }
+  ], 1);
+  const chestCooldownOut = h.drainOutbox(matchId);
+  const chestErr = chestCooldownOut.find((e) => e.opCode === C.OPCODES.ERROR_NOTICE);
+  assert.ok(chestErr);
+  assert.match(chestErr.data.message, /hồi linh khí/);
+
   // 6. Trả nhiệm vụ Hoa Quả Sơn nhận Kiếm Sắt -> Quay về Thiên Cung -> Lò Rèn nâng lên Kiếm Thép
   const claimHqs = h.callRpc("user-a", "quest_action", { action: "claim", questId: "q_hoa_qua_son_1" });
   assert.equal(claimHqs.ok, true);
@@ -365,6 +392,10 @@ test("Vertical slice end-to-end: Auth -> Create -> Thiên Cung -> Hoa Quả Sơn
   h.leaveMatch(matchId, prA);
   const backHeaven = h.callRpc("user-a", "world_enter_zone", { zoneId: "thien_cung" });
   assert.equal(backHeaven.ok, true);
+
+  // Thiên Cung là sảnh chờ an toàn -> không cho mở rương
+  const safeChestRes = h.callRpc("user-a", "chest_open", { zoneId: "thien_cung", chestId: "chest_hqs_1" });
+  assert.equal(safeChestRes.ok, false);
 
   // Trang bị Kiếm Sắt rồi dùng Lò Rèn rèn Kim Cô Bổng hoặc nâng Kiếm Sắt -> Kiếm Thép nếu đủ Hỏa Tinh
   const equipIron = h.callRpc("user-a", "equipment_action", { action: "equip_weapon", weaponId: "kiem_sat" });
@@ -388,6 +419,7 @@ test("Vertical slice end-to-end: Auth -> Create -> Thiên Cung -> Hoa Quả Sơn
   assert.equal(p2.lastSafeZone, "thien_cung");
   assert.ok(p2.quests.completed.includes("q_hoa_qua_son_1"));
   assert.equal(p2.equippedGongfa.chu_dong, "kiem_khi");
+  assert.ok(p2.openedChests && p2.openedChests.chest_hqs_1 > Date.now());
 
   // 8. Kiểm tra khóa cấp Boss Arena trước khi đạt cấp 10, sau đó kiểm tra Boss Arena telegraph trên mặt đất
   const bossBlocked = h.callRpc("user-a", "world_enter_zone", { zoneId: "boss_arena" });

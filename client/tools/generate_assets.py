@@ -244,6 +244,7 @@ def generate_audio():
         ("bgm_hac_phong_son.wav", 196.00, 2.0, False),
         ("bgm_luu_sa_ha.wav", 246.94, 2.0, True),
         ("bgm_long_cung.wav", 261.63, 2.0, True),
+        ("bgm_kim_si_linh.wav", 349.23, 3.0, True),
         ("bgm_boss_arena.wav", 174.61, 4.0, False),
     ]
     for fname, freq, tempo, bright in tracks:

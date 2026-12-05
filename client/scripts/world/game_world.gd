@@ -33,6 +33,7 @@ func _ready() -> void:
 	GameState.enemy_event_received.connect(_on_enemy_event)
 	GameState.boss_telegraph_received.connect(_on_boss_telegraph)
 	GameState.loot_dropped.connect(_on_loot_dropped)
+	GameState.chest_reward_received.connect(_on_chest_reward)
 	GameState.notice_received.connect(_on_notice)
 	player.interact_requested.connect(_on_interact_requested)
 
@@ -106,6 +107,14 @@ func _process(_delta: float) -> void:
 		if d < best_dist:
 			best_dist = d
 			best = {"kind": "portal", "data": pt}
+	for ch in zone_renderer.chests:
+		var cid := str(ch.get("id", ""))
+		if GameState.get_chest_cooldown_sec(cid) > 0:
+			continue
+		var d := player.position.distance_to(Vector2(float(ch["x"]), float(ch["y"])))
+		if d < best_dist:
+			best_dist = d
+			best = {"kind": "chest", "data": ch}
 
 	if best != player.near_interactable:
 		player.near_interactable = best
@@ -125,10 +134,16 @@ func _on_interact_requested(target: Dictionary) -> void:
 	elif kind == "npc":
 		var role := str(d.get("role", "quest"))
 		open_panel_requested.emit(role, d)
+	elif kind == "chest":
+		NetworkManager.send_match_data(GameConfig.OPCODES["OPEN_CHEST"], {
+			"chestId": str(d.get("id", ""))
+		})
 
 func _on_snapshot(snap: Dictionary) -> void:
 	if snap.has("tempPools"):
 		zone_renderer.temp_pools = snap["tempPools"]
+	if snap.has("chests"):
+		zone_renderer.chests = snap["chests"]
 
 	var seen_players: Dictionary = {}
 	for p_data in snap.get("players", []):
@@ -179,6 +194,8 @@ func _on_player_event(ev: Dictionary) -> void:
 		vfx.spawn_gongfa_vfx(str(ev.get("gongfaId", "kiem_khi")), pos, target, float(ev.get("radius", 80)))
 	elif t == "weapon_skill_cast":
 		vfx.spawn_gongfa_vfx("chuong_an", pos, target, float(ev.get("radius", 110)))
+	elif t == "chest_opened":
+		vfx.spawn_chest_burst(pos, "rare")
 	elif t == "stance_switched":
 		var st := str(ev.get("stance", "tieu_tuong"))
 		if str(ev.get("userId", "")) == GameState.user_id:
@@ -211,6 +228,20 @@ func _on_loot_dropped(loot: Dictionary) -> void:
 	vfx.spawn_floating_text(player.position, ", ".join(parts), Color(0.45, 0.96, 0.65))
 	if bool(loot.get("leveledUp", false)):
 		vfx.spawn_floating_text(player.position + Vector2(0, -24), "THĂNG CẤP " + str(loot.get("newLevel", 1)) + "!", Color(1.0, 0.86, 0.28))
+
+func _on_chest_reward(rw: Dictionary) -> void:
+	var tier := str(rw.get("tier", "common"))
+	vfx.spawn_chest_burst(player.position, tier)
+	var parts: PackedStringArray = [str(rw.get("chestName", "Rương Báu")) + ":"]
+	parts.append("+%d Vàng" % int(rw.get("gold", 0)))
+	parts.append("+%d EXP" % int(rw.get("exp", 0)))
+	var items: Dictionary = rw.get("items", {})
+	for item_id in items.keys():
+		var meta: Dictionary = GameConfig.ITEM_META.get(str(item_id), {"name": str(item_id)})
+		parts.append("+%d %s" % [int(items[item_id]), str(meta["name"])])
+	vfx.spawn_floating_text(player.position + Vector2(0, -16), " ".join(parts), Color(1.0, 0.88, 0.34))
+	if bool(rw.get("leveledUp", false)):
+		vfx.spawn_floating_text(player.position + Vector2(0, -40), "THĂNG CẤP " + str(rw.get("newLevel", 1)) + "!", Color(1.0, 0.86, 0.28))
 
 func _on_notice(msg: String) -> void:
 	if msg != "":

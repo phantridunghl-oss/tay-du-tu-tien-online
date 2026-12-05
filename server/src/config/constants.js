@@ -13,6 +13,7 @@ var OPCODES = {
   ZONE_CHAT: 7,
   PICKUP_LOOT: 8,
   INTERACT: 9,
+  OPEN_CHEST: 10,
   SNAPSHOT: 100,
   PLAYER_EVENT: 101,
   ENEMY_EVENT: 102,
@@ -20,7 +21,8 @@ var OPCODES = {
   LOOT_DROP: 104,
   CHAT_BROADCAST: 105,
   QUEST_PROGRESS: 106,
-  ERROR_NOTICE: 107
+  ERROR_NOTICE: 107,
+  CHEST_REWARD: 108
 };
 
 var STARTER_STATS = {
@@ -632,6 +634,29 @@ var ENEMY_TEMPLATES = {
     weakness: "that_thap_nhi_bien",
     mechanic: "front_shield"
   },
+  kim_si_dai_bang: {
+    id: "kim_si_dai_bang",
+    name: "Kim Sí Đại Bàng",
+    tier: "elite",
+    level: 20,
+    maxHp: 560,
+    atk: 44,
+    def: 14,
+    spd: 98,
+    aggroRange: 300,
+    attackRange: 74,
+    attackCooldownMs: 1700,
+    respawnMs: 10000,
+    expReward: 250,
+    goldReward: 280,
+    dropTable: [
+      { itemId: "phuong_vu", chance: 0.60, min: 1, max: 2 },
+      { itemId: "manh_dinh_hai_than_thiet", chance: 0.30, min: 1, max: 1 },
+      { itemId: "sach_loi_quang", chance: 0.20, min: 1, max: 1 }
+    ],
+    weakness: "dai_tuong",
+    mechanic: "dive_counter"
+  },
   hac_phong_dai_vuong: {
     id: "hac_phong_dai_vuong",
     name: "Hắc Phong Đại Vương",
@@ -711,6 +736,45 @@ var ENEMY_TEMPLATES = {
   }
 };
 
+var CHEST_TIERS = {
+  common: {
+    id: "common",
+    name: "Rương Gỗ Linh Khí",
+    cooldownMs: 120000,
+    goldMin: 80,
+    goldMax: 150,
+    expReward: 35,
+    matMin: 1,
+    matMax: 3,
+    bonusChance: 0.20,
+    bonusItems: ["sach_bang_tien", "sach_hoa_cau_thuat"]
+  },
+  rare: {
+    id: "rare",
+    name: "Rương Huyền Thiết",
+    cooldownMs: 120000,
+    goldMin: 200,
+    goldMax: 380,
+    expReward: 85,
+    matMin: 2,
+    matMax: 4,
+    bonusChance: 0.25,
+    bonusItems: ["sach_loi_quang", "sach_chuong_an", "manh_phuong_vu"]
+  },
+  epic: {
+    id: "epic",
+    name: "Rương Tiên Bảo",
+    cooldownMs: 120000,
+    goldMin: 450,
+    goldMax: 800,
+    expReward: 180,
+    matMin: 2,
+    matMax: 4,
+    bonusChance: 0.35,
+    bonusItems: ["ve_thien_cung", "sach_ho_the_kim_quang", "manh_dinh_hai_than_thiet"]
+  }
+};
+
 var ZONES = {
   thien_cung: {
     id: "thien_cung",
@@ -725,16 +789,17 @@ var ZONES = {
     spawnPoint: { x: 800, y: 600 },
     respawnPoint: { x: 800, y: 600 },
     npcs: [
-      { id: "npc_huong_dan", name: "Thái Bạch Kim Tinh (Hướng Dẫn)", role: "quest", x: 560, y: 480 },
-      { id: "npc_lo_ren", name: "Lò Rèn Tiên Giới", role: "forge", x: 1040, y: 470 },
-      { id: "npc_kho_do", name: "Kho Đồ Thiên Cung", role: "warehouse", x: 460, y: 680 },
-      { id: "npc_bang_xep_hang", name: "Phong Thần Bảng (BXH)", role: "leaderboard", x: 1120, y: 680 },
-      { id: "npc_to_doi", name: "Đài Tập Kết Tổ Đội", role: "party", x: 800, y: 800 }
+      { id: "npc_huong_dan", name: "Thái Bạch Kim Tinh (Hướng Dẫn)", role: "quest", x: 450, y: 290 },
+      { id: "npc_lo_ren", name: "Lò Rèn Tiên Giới", role: "forge", x: 800, y: 540 },
+      { id: "npc_kho_do", name: "Kho Đồ Thiên Cung", role: "warehouse", x: 360, y: 820 },
+      { id: "npc_bang_xep_hang", name: "Phong Thần Bảng (BXH)", role: "leaderboard", x: 1120, y: 290 },
+      { id: "npc_to_doi", name: "Đài Tập Kết Tổ Đội", role: "party", x: 800, y: 860 }
     ],
     portals: [
-      { id: "portal_main", name: "Cổng Dịch Chuyển Tây Du", targetZone: null, x: 800, y: 260 }
+      { id: "portal_main", name: "Cổng Dịch Chuyển Tây Du", targetZone: null, x: 800, y: 135 }
     ],
     hazards: [],
+    chests: [],
     spawns: []
   },
   hoa_qua_son: {
@@ -745,6 +810,7 @@ var ZONES = {
     minLevel: 1,
     requiredQuest: null,
     bgm: "bgm_hoa_qua_son",
+    primaryMaterial: "linh_thiet",
     width: 1800,
     height: 1200,
     spawnPoint: { x: 260, y: 600 },
@@ -755,6 +821,12 @@ var ZONES = {
       { id: "portal_next_fire", name: "Tới Hỏa Diệm Sơn", targetZone: "hoa_diem_son", x: 1650, y: 600 }
     ],
     hazards: [],
+    chests: [
+      { id: "chest_hqs_1", tier: "common", name: "Rương Gỗ Linh Khí", x: 330, y: 560 },
+      { id: "chest_hqs_2", tier: "common", name: "Rương Gỗ Linh Khí", x: 1090, y: 490 },
+      { id: "chest_hqs_3", tier: "common", name: "Rương Gỗ Linh Khí", x: 1320, y: 910 },
+      { id: "chest_hqs_4", tier: "common", name: "Rương Gỗ Linh Khí", x: 1390, y: 260 }
+    ],
     spawns: [
       { templateId: "yeu_lang", x: 760, y: 460 },
       { templateId: "yeu_lang", x: 840, y: 550 },
@@ -772,6 +844,7 @@ var ZONES = {
     minLevel: 3,
     requiredQuest: "q_hoa_qua_son_1",
     bgm: "bgm_hoa_diem_son",
+    primaryMaterial: "hoa_tinh",
     width: 1800,
     height: 1200,
     spawnPoint: { x: 240, y: 600 },
@@ -783,6 +856,11 @@ var ZONES = {
     hazards: [
       { id: "lava_1", type: "lava", x: 780, y: 380, radius: 95, dps: 12 },
       { id: "lava_2", type: "lava", x: 1180, y: 740, radius: 110, dps: 12 }
+    ],
+    chests: [
+      { id: "chest_hds_1", tier: "rare", name: "Rương Huyền Thiết", x: 520, y: 310 },
+      { id: "chest_hds_2", tier: "rare", name: "Rương Huyền Thiết", x: 1140, y: 330 },
+      { id: "chest_hds_3", tier: "rare", name: "Rương Huyền Thiết", x: 1460, y: 830 }
     ],
     spawns: [
       { templateId: "hoa_diem_yeu", x: 700, y: 580 },
@@ -799,6 +877,7 @@ var ZONES = {
     minLevel: 8,
     requiredQuest: null,
     bgm: "bgm_hac_phong_son",
+    primaryMaterial: "huyen_thiet",
     width: 1800,
     height: 1200,
     spawnPoint: { x: 240, y: 600 },
@@ -808,6 +887,11 @@ var ZONES = {
       { id: "portal_back_heaven", name: "Về Thiên Cung", targetZone: "thien_cung", x: 140, y: 600 }
     ],
     hazards: [],
+    chests: [
+      { id: "chest_hps_1", tier: "rare", name: "Rương Huyền Thiết", x: 540, y: 340 },
+      { id: "chest_hps_2", tier: "rare", name: "Rương Huyền Thiết", x: 1020, y: 840 },
+      { id: "chest_hps_3", tier: "rare", name: "Rương Huyền Thiết", x: 1480, y: 420 }
+    ],
     spawns: [
       { templateId: "hac_hung_tinh", x: 820, y: 500 },
       { templateId: "hac_hung_tinh", x: 1080, y: 680 },
@@ -822,6 +906,7 @@ var ZONES = {
     minLevel: 12,
     requiredQuest: null,
     bgm: "bgm_luu_sa_ha",
+    primaryMaterial: "tu_kim_sa",
     width: 1800,
     height: 1200,
     spawnPoint: { x: 240, y: 600 },
@@ -831,6 +916,11 @@ var ZONES = {
       { id: "portal_back_heaven", name: "Về Thiên Cung", targetZone: "thien_cung", x: 140, y: 600 }
     ],
     hazards: [],
+    chests: [
+      { id: "chest_lsh_1", tier: "rare", name: "Rương Huyền Thiết", x: 480, y: 340 },
+      { id: "chest_lsh_2", tier: "rare", name: "Rương Huyền Thiết", x: 1120, y: 300 },
+      { id: "chest_lsh_3", tier: "rare", name: "Rương Huyền Thiết", x: 1440, y: 820 }
+    ],
     spawns: [
       { templateId: "sa_yeu_thuy_quai", x: 760, y: 480 },
       { templateId: "sa_yeu_thuy_quai", x: 990, y: 660 },
@@ -846,6 +936,7 @@ var ZONES = {
     minLevel: 16,
     requiredQuest: null,
     bgm: "bgm_long_cung",
+    primaryMaterial: "long_cung_thiet",
     width: 1800,
     height: 1200,
     spawnPoint: { x: 240, y: 600 },
@@ -855,10 +946,44 @@ var ZONES = {
       { id: "portal_back_heaven", name: "Về Thiên Cung", targetZone: "thien_cung", x: 140, y: 600 }
     ],
     hazards: [],
+    chests: [
+      { id: "chest_lc_1", tier: "epic", name: "Rương Tiên Bảo", x: 560, y: 320 },
+      { id: "chest_lc_2", tier: "epic", name: "Rương Tiên Bảo", x: 1100, y: 860 },
+      { id: "chest_lc_3", tier: "epic", name: "Rương Tiên Bảo", x: 1480, y: 480 }
+    ],
     spawns: [
       { templateId: "ha_binh_giai_tuong", x: 800, y: 520 },
       { templateId: "ha_binh_giai_tuong", x: 1080, y: 660 },
       { templateId: "ha_binh_giai_tuong", x: 1340, y: 480 }
+    ]
+  },
+  kim_si_linh: {
+    id: "kim_si_linh",
+    name: "Kim Sí Lĩnh",
+    subtitle: "Tinh anh Kim Sí Đại Bàng & Phượng Vũ",
+    isSafeZone: false,
+    minLevel: 14,
+    requiredQuest: null,
+    bgm: "bgm_kim_si_linh",
+    primaryMaterial: "phuong_vu",
+    width: 1800,
+    height: 1200,
+    spawnPoint: { x: 240, y: 600 },
+    respawnPoint: { x: 240, y: 600 },
+    npcs: [],
+    portals: [
+      { id: "portal_back_heaven", name: "Về Thiên Cung", targetZone: "thien_cung", x: 140, y: 600 }
+    ],
+    hazards: [],
+    chests: [
+      { id: "chest_ksl_1", tier: "epic", name: "Rương Tiên Bảo", x: 540, y: 320 },
+      { id: "chest_ksl_2", tier: "epic", name: "Rương Tiên Bảo", x: 1120, y: 840 },
+      { id: "chest_ksl_3", tier: "epic", name: "Rương Tiên Bảo", x: 1460, y: 440 }
+    ],
+    spawns: [
+      { templateId: "kim_si_dai_bang", x: 800, y: 480 },
+      { templateId: "kim_si_dai_bang", x: 1080, y: 640 },
+      { templateId: "kim_si_dai_bang", x: 1320, y: 460 }
     ]
   },
   boss_arena: {
@@ -870,6 +995,7 @@ var ZONES = {
     minLevel: 10,
     requiredQuest: null,
     bgm: "bgm_boss_arena",
+    primaryMaterial: "tu_kim_sa",
     width: 1600,
     height: 1200,
     spawnPoint: { x: 800, y: 980 },
@@ -879,6 +1005,10 @@ var ZONES = {
       { id: "portal_back_heaven", name: "Về Thiên Cung", targetZone: "thien_cung", x: 800, y: 1080 }
     ],
     hazards: [],
+    chests: [
+      { id: "chest_ba_1", tier: "epic", name: "Rương Tiên Bảo", x: 260, y: 600 },
+      { id: "chest_ba_2", tier: "epic", name: "Rương Tiên Bảo", x: 1340, y: 600 }
+    ],
     spawns: [
       { templateId: "hac_phong_dai_vuong", x: 500, y: 420 },
       { templateId: "kim_si_dai_bang_vuong", x: 800, y: 340 },
@@ -1010,6 +1140,7 @@ module.exports = {
   GONGFAS: GONGFAS,
   ITEMS: ITEMS,
   ENEMY_TEMPLATES: ENEMY_TEMPLATES,
+  CHEST_TIERS: CHEST_TIERS,
   ZONES: ZONES,
   QUESTS: QUESTS,
   BASIC_CHAIN_UPGRADES: BASIC_CHAIN_UPGRADES,

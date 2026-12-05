@@ -30,6 +30,7 @@ function InitModule(ctx, logger, nk, initializer) {
   initializer.registerRpc("warehouse_transfer", Rpcs.rpcWarehouseTransfer);
   initializer.registerRpc("party_manage", Rpcs.rpcPartyManage);
   initializer.registerRpc("leaderboard_top", Rpcs.rpcLeaderboardTop);
+  initializer.registerRpc("chest_open", Rpcs.rpcChestOpen);
 
   // 4. Đăng ký Authoritative Match handler theo từng khu vực
   initializer.registerMatch("zone_match", {

@@ -429,6 +429,28 @@ function rpcLeaderboardTop(ctx, logger, nk, payload) {
   }
 }
 
+/**
+ * RPC: chest_open
+ * Mở rương báu trong khu vực và lưu cooldown cá nhân theo thời gian máy chủ.
+ */
+function rpcChestOpen(ctx, logger, nk, payload) {
+  try {
+    var userId = requireUser(ctx);
+    var body = parsePayload(payload);
+    var nowMs = Date.now();
+    var loaded = Store.loadCharacterProfile(nk, userId, nowMs);
+    if (!loaded) { return fail("Không tìm thấy nhân vật."); }
+    var profile = loaded.profile;
+    var zoneId = body.zoneId || profile.currentZone;
+    var res = Prog.openTreasureChest(profile, zoneId, body.chestId, nowMs);
+    if (!res.ok) { return fail(res.error); }
+    Store.saveCharacterProfile(nk, logger, userId, profile, loaded.version);
+    return ok({ actionResult: res, character: buildProfileResponse(profile) });
+  } catch (e) {
+    return fail(e.message);
+  }
+}
+
 module.exports = {
   rpcCharacterGet: rpcCharacterGet,
   rpcCharacterCreate: rpcCharacterCreate,
@@ -440,5 +462,6 @@ module.exports = {
   rpcBossEnterCheck: rpcBossEnterCheck,
   rpcWarehouseTransfer: rpcWarehouseTransfer,
   rpcPartyManage: rpcPartyManage,
-  rpcLeaderboardTop: rpcLeaderboardTop
+  rpcLeaderboardTop: rpcLeaderboardTop,
+  rpcChestOpen: rpcChestOpen
 };
