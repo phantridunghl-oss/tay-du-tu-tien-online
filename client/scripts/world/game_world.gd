@@ -17,9 +17,15 @@ const ENEMY_SCENE := preload("res://scenes/entities/Enemy.tscn")
 @onready var vfx: Node2D = $VfxManager
 @onready var ui_layer: CanvasLayer = $UI
 
+@onready var hud: Control = $UI/HUD
+@onready var forge_panel: Control = $UI/ForgePanel
+@onready var gongfa_panel: Control = $UI/GongfaPanel
+@onready var inventory_panel: Control = $UI/InventoryPanel
+@onready var quest_modal: Control = $UI/QuestPathModal
+@onready var social_panels: Control = $UI/SocialPanels
+
 var remote_players: Dictionary = {}
 var enemy_nodes: Dictionary = {}
-var hud_node: Control = null
 
 func _ready() -> void:
 	GameState.snapshot_received.connect(_on_snapshot)
@@ -30,9 +36,20 @@ func _ready() -> void:
 	GameState.notice_received.connect(_on_notice)
 	player.interact_requested.connect(_on_interact_requested)
 
-	# Tìm HUD nếu được gắn trong Commit 7
-	if ui_layer.has_node("HUD"):
-		hud_node = ui_layer.get_node("HUD")
+	hud.bind_world(player, zone_renderer)
+	hud.panel_requested.connect(_open_panel)
+	hud.interact_pressed.connect(func(): _on_interact_requested(player.near_interactable))
+	near_interactable_changed.connect(hud.set_near_interactable)
+	open_panel_requested.connect(func(panel_name: String, _ctx: Dictionary): _open_panel(panel_name))
+	social_panels.teleport_requested.connect(start_in_zone)
+
+func _open_panel(panel_name: String) -> void:
+	match panel_name:
+		"forge": forge_panel.open_panel()
+		"gongfa": gongfa_panel.open_panel()
+		"inventory", "warehouse": inventory_panel.open_panel()
+		"quest": quest_modal.open_panel()
+		"portal", "party", "leaderboard": social_panels.open_mode(panel_name)
 
 func start_in_zone(zone_id: String, use_ticket: bool = false) -> void:
 	var res := await NetworkManager.call_rpc("world_enter_zone", {
@@ -56,6 +73,7 @@ func start_in_zone(zone_id: String, use_ticket: bool = false) -> void:
 
 	_clear_world_entities()
 	zone_renderer.configure_zone(z_id, z_def)
+	hud.bind_world(player, zone_renderer)
 	player.zone_bounds = Vector2(float(z_def.get("width", 1800)), float(z_def.get("height", 1200)))
 
 	var spawn: Dictionary = z_def.get("spawnPoint", {"x": 800, "y": 600})

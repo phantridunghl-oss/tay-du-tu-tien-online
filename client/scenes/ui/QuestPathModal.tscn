@@ -1,0 +1,97 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/quest_path_modal.gd" id="1_qp"]
+
+[node name="QuestPathModal" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_qp")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(680, 420)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Center/Panel/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "Nhiệm Vụ & Con Đường Tu Tiên"
+
+[node name="CloseBtn" type="Button" parent="Center/Panel/VBox/Header"]
+layout_mode = 2
+text = "Đóng"
+
+[node name="DescLabel" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+autowrap_mode = 2
+text = ""
+
+[node name="PathBox" type="VBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PathRow" type="HBoxContainer" parent="Center/Panel/VBox/PathBox"]
+layout_mode = 2
+
+[node name="Lbl" type="Label" parent="Center/Panel/VBox/PathBox/PathRow"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Chọn Hướng:"
+
+[node name="PathOpt" type="OptionButton" parent="Center/Panel/VBox/PathBox/PathRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="GfRow" type="HBoxContainer" parent="Center/Panel/VBox/PathBox"]
+layout_mode = 2
+
+[node name="Lbl" type="Label" parent="Center/Panel/VBox/PathBox/GfRow"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Công pháp đầu tiên:"
+
+[node name="GfOpt" type="OptionButton" parent="Center/Panel/VBox/PathBox/GfRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ConfirmPathBtn" type="Button" parent="Center/Panel/VBox/PathBox"]
+layout_mode = 2
+text = "Xác Nhận Con Đường Tu Tiên"
+
+[node name="QuestList" type="VBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="StatusLabel" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+autowrap_mode = 2
+text = ""

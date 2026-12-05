@@ -1,0 +1,111 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/forge_panel.gd" id="1_forge"]
+
+[node name="ForgePanel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_forge")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(620, 420)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Center/Panel/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "Lò Rèn Tiên Giới (Nâng cấp 5 cấp × 5 sao)"
+
+[node name="CloseBtn" type="Button" parent="Center/Panel/VBox/Header"]
+layout_mode = 2
+text = "Đóng"
+
+[node name="InfoLabel" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+autowrap_mode = 2
+text = ""
+
+[node name="MatGrid" type="GridContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+columns = 2
+
+[node name="Actions" type="GridContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+columns = 2
+
+[node name="UpgradeChainBtn" type="Button" parent="Center/Panel/VBox/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Nâng chuỗi cơ bản (Gậy Gỗ -> Kiếm Huyền Thoại)"
+
+[node name="CraftKcbBtn" type="Button" parent="Center/Panel/VBox/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Rèn Như Ý Kim Cô Bổng (5 Linh Thiết, 1000 Vàng)"
+
+[node name="CraftNlcBtn" type="Button" parent="Center/Panel/VBox/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Rèn Nỏ Liên Châu (5 Linh Thiết, 1000 Vàng)"
+
+[node name="StarBtn" type="Button" parent="Center/Panel/VBox/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Tôi luyện +1 Sao (Thần Khí)"
+
+[node name="TierBtn" type="Button" parent="Center/Panel/VBox/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Đột phá Cấp tiếp theo (Đủ 5 sao)"
+
+[node name="ExchangeRow" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="ExchangePvBtn" type="Button" parent="Center/Panel/VBox/ExchangeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Đổi 10 Mảnh -> 1 Phượng Vũ"
+
+[node name="ExchangeDhBtn" type="Button" parent="Center/Panel/VBox/ExchangeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Đổi 10 Mảnh -> 1 Định Hải Thần Thiết"
+
+[node name="TruTienLabel" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+autowrap_mode = 2
+text = ""
+
+[node name="StatusLabel" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+autowrap_mode = 2
+text = ""

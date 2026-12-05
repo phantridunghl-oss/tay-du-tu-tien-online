@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/main/app_root.gd" id="1_root"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ReconnectModal.tscn" id="2_rc"]
 
 [node name="AppRoot" type="Node"]
 script = ExtResource("1_root")
@@ -15,3 +16,5 @@ grow_vertical = 2
 
 [node name="OverlayLayer" type="CanvasLayer" parent="."]
 layer = 20
+
+[node name="ReconnectModal" parent="OverlayLayer" instance=ExtResource("2_rc")]

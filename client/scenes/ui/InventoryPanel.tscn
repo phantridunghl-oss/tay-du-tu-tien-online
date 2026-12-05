@@ -1,0 +1,112 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/inventory_panel.gd" id="1_inv"]
+
+[node name="InventoryPanel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_inv")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(840, 480)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Center/Panel/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "Trang Bị, Túi Đồ & Kho Thiên Cung"
+
+[node name="CloseBtn" type="Button" parent="Center/Panel/VBox/Header"]
+layout_mode = 2
+text = "Đóng"
+
+[node name="StatsLabel" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+autowrap_mode = 2
+text = ""
+
+[node name="Columns" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="WeaponsCol" type="VBoxContainer" parent="Center/Panel/VBox/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Lbl" type="Label" parent="Center/Panel/VBox/Columns/WeaponsCol"]
+layout_mode = 2
+text = "Kho Vũ Khí"
+
+[node name="Scroll" type="ScrollContainer" parent="Center/Panel/VBox/Columns/WeaponsCol"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="WeaponList" type="VBoxContainer" parent="Center/Panel/VBox/Columns/WeaponsCol/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="InvCol" type="VBoxContainer" parent="Center/Panel/VBox/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Lbl" type="Label" parent="Center/Panel/VBox/Columns/InvCol"]
+layout_mode = 2
+text = "Túi Đồ Cá Nhân"
+
+[node name="Scroll" type="ScrollContainer" parent="Center/Panel/VBox/Columns/InvCol"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="InvList" type="VBoxContainer" parent="Center/Panel/VBox/Columns/InvCol/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="WhCol" type="VBoxContainer" parent="Center/Panel/VBox/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Lbl" type="Label" parent="Center/Panel/VBox/Columns/WhCol"]
+layout_mode = 2
+text = "Kho Đồ Thiên Cung"
+
+[node name="Scroll" type="ScrollContainer" parent="Center/Panel/VBox/Columns/WhCol"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="WhList" type="VBoxContainer" parent="Center/Panel/VBox/Columns/WhCol/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="StatusLabel" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+text = ""
